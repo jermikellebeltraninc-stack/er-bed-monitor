@@ -1,3034 +1,2226 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ER Bed Monitoring System</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b3d91">
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+<title>ER Bed Monitoring System</title>
+
+<style>
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7fb;
+    color: #1f2937;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.header {
+    background: linear-gradient(135deg, #0b3d91, #1456b8);
+    color: white;
+    padding: 22px 28px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+}
+
+.header-inner {
+    max-width: 1400px;
+    margin: auto;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.header p {
+    margin: 6px 0 0;
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.container {
+    width: min(1400px, calc(100% - 32px));
+    margin: 24px auto 50px;
+}
+
+/* =========================================================
+   SUMMARY
+========================================================= */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    border: 1px solid #e5e7eb;
+}
+
+.summary-label {
+    font-size: 12px;
+    color: #6b7280;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.summary-number {
+    margin-top: 6px;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.summary-number.available {
+    color: #15803d;
+}
+
+.summary-number.occupied {
+    color: #b91c1c;
+}
+
+.summary-number.total {
+    color: #0b3d91;
+}
+
+/* =========================================================
+   SEARCH / CONTROLS
+========================================================= */
+
+.control-panel {
+    background: white;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    border: 1px solid #e5e7eb;
+    margin-bottom: 24px;
+}
+
+.search-wrapper {
+    position: relative;
+}
+
+.search-input {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    padding: 12px 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.search-input:focus {
+    border-color: #0b3d91;
+    box-shadow: 0 0 0 3px rgba(11,61,145,0.1);
+}
+
+/* =========================================================
+   DEPARTMENT
+========================================================= */
+
+.department {
+    margin-bottom: 28px;
+}
+
+.department-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 12px;
+}
+
+.department-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.department-count {
+    background: #e8eef8;
+    color: #0b3d91;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   BED GRID
+========================================================= */
+
+.bed-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+}
+
+/* =========================================================
+   BED CARD
+   WHOLE CARD IS CLICKABLE FOR ESI
+========================================================= */
+
+.bed-card {
+    position: relative;
+    min-height: 120px;
+    border-radius: 15px;
+    padding: 16px;
+    background: white;
+    border: 3px solid #16a34a;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        border-color 0.15s ease;
+
+    user-select: none;
+}
+
+.bed-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.bed-card:active {
+    transform: scale(0.98);
+}
+
+.bed-card.available {
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.bed-card.occupied {
+    border-color: #dc2626;
+    background: #fff5f5;
+}
+
+/* =========================================================
+   ESI BORDER COLORS
+========================================================= */
+
+.bed-card.esi-1 {
+    border-color: #7f1d1d;
+    box-shadow: 0 0 0 2px rgba(127,29,29,0.08);
+}
+
+.bed-card.esi-2 {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 2px rgba(220,38,38,0.08);
+}
+
+.bed-card.esi-3 {
+    border-color: #f97316;
+    box-shadow: 0 0 0 2px rgba(249,115,22,0.08);
+}
+
+.bed-card.esi-4 {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 2px rgba(22,163,74,0.08);
+}
+
+.bed-card.esi-5 {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.08);
+}
+
+/* =========================================================
+   BED NAME
+========================================================= */
+
+.bed-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.bed-short-name {
+    font-size: 22px;
+    font-weight: 900;
+    color: #111827;
+}
+
+.bed-full-name {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #6b7280;
+}
+
+/* =========================================================
+   STATUS BADGE
+   THIS REMAINS THE AVAILABLE/OCCUPIED CONTROL
+========================================================= */
+
+.status-badge {
+    border: none;
+    border-radius: 20px;
+    padding: 7px 10px;
+    font-size: 10px;
+    font-weight: 800;
+    color: white;
+    min-width: 78px;
+    transition: 0.15s;
+}
+
+.status-badge:hover {
+    filter: brightness(0.92);
+}
+
+.status-badge.available {
+    background: #16a34a;
+}
+
+.status-badge.occupied {
+    background: #dc2626;
+}
+
+/* =========================================================
+   ESI LABEL
+========================================================= */
+
+.esi-label {
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.esi-label.none {
+    color: #9ca3af;
+}
+
+.esi-label.esi-1 {
+    color: #7f1d1d;
+}
+
+.esi-label.esi-2 {
+    color: #dc2626;
+}
+
+.esi-label.esi-3 {
+    color: #ea580c;
+}
+
+.esi-label.esi-4 {
+    color: #15803d;
+}
+
+.esi-label.esi-5 {
+    color: #2563eb;
+}
+
+/* =========================================================
+   ESI POPOVER
+========================================================= */
+
+.esi-popover {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 175px;
+    padding: 10px;
+
+    background: white;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+
+    animation: popIn 0.12s ease-out;
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-4px) scale(0.97);
     }
 
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: #f4f7fb;
-      color: #243447;
-      min-height: 100vh;
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+    }
+}
+
+.esi-popover-title {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+.esi-options {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+}
+
+.esi-option {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+
+    color: white;
+    font-size: 9px;
+    font-weight: 900;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: auto;
+    transition: 0.15s;
+}
+
+.esi-option:hover {
+    transform: scale(1.12);
+}
+
+.esi-option.selected {
+    border-color: #111827;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px #111827;
+}
+
+/* ESI colors */
+
+.esi-option.esi-1 {
+    background: #7f1d1d;
+}
+
+.esi-option.esi-2 {
+    background: #dc2626;
+}
+
+.esi-option.esi-3 {
+    background: #f97316;
+}
+
+.esi-option.esi-4 {
+    background: #16a34a;
+}
+
+.esi-option.esi-5 {
+    background: #2563eb;
+}
+
+.clear-esi {
+    width: 100%;
+    margin-top: 9px;
+    padding: 6px;
+
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+
+    color: #374151;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.clear-esi:hover {
+    background: #e5e7eb;
+}
+
+/* =========================================================
+   ACTIVITY LOG
+========================================================= */
+
+.activity-section {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 30px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+}
+
+.activity-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.activity-title {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.clear-log-btn {
+    border: none;
+    background: #374151;
+    color: white;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.clear-log-btn:hover {
+    background: #1f2937;
+}
+
+.activity-table-wrapper {
+    overflow-x: auto;
+}
+
+.activity-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.activity-table th,
+.activity-table td {
+    text-align: left;
+    padding: 11px 10px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 12px;
+}
+
+.activity-table th {
+    background: #f8fafc;
+    color: #374151;
+    font-weight: 800;
+}
+
+.activity-empty {
+    text-align: center;
+    color: #9ca3af;
+    padding: 25px;
+}
+
+/* =========================================================
+   LOG STATUS
+========================================================= */
+
+.log-occupied {
+    color: #dc2626;
+    font-weight: 800;
+}
+
+.log-available {
+    color: #16a34a;
+    font-weight: 800;
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 999;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.modal {
+    width: min(420px, 100%);
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+
+.modal h3 {
+    margin: 0 0 8px;
+}
+
+.modal p {
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.modal-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.modal-cancel {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.modal-confirm {
+    background: #dc2626;
+    color: white;
+}
+
+/* =========================================================
+   LEGEND
+========================================================= */
+
+.legend {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.legend-title {
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.legend-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.footer {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 11px;
+    padding: 25px 10px;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    /* =========================
-       HEADER
-    ========================= */
+    .bed-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
 
-    header {
-      background: #123f61;
-      color: white;
-      padding: 18px 30px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
+@media (max-width: 600px) {
+
+    .header {
+        padding: 18px;
     }
 
-    .header-left h1 {
-      font-size: 24px;
-      margin-bottom: 5px;
-      font-weight: 700;
+    .header h1 {
+        font-size: 22px;
     }
-
-    .header-left p {
-      font-size: 13px;
-      opacity: 0.9;
-    }
-
-    .datetime {
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    .datetime .date {
-      font-size: 13px;
-      margin-bottom: 4px;
-      opacity: 0.9;
-    }
-
-    .datetime .time {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    /* =========================
-       MAIN CONTAINER
-    ========================= */
 
     .container {
-      width: 94%;
-      max-width: 1400px;
-      margin: 25px auto 35px;
-    }
-
-    /* =========================
-       DEPARTMENT SUMMARY
-    ========================= */
-
-    .primary-summary {
-      margin-bottom: 22px;
-    }
-
-    .primary-summary h2 {
-      font-size: 18px;
-      color: #123f61;
-      margin-bottom: 12px;
-    }
-
-    .department-summary-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .centered-summary-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      width: 75%;
-      margin-left: auto;
-      margin-right: auto;
-      gap: 12px;
-    }
-
-    .department-summary-card {
-      background: white;
-      border-radius: 12px;
-      min-height: 112px;
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      border: 1px solid #e3eaf1;
-
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-    }
-
-    .department-summary-card .department-name {
-      font-size: 13px;
-      color: #64748b;
-      font-weight: 600;
-      margin-bottom: 7px;
-    }
-
-    .department-summary-card .available-number {
-      font-size: 32px;
-      line-height: 1;
-      font-weight: 700;
-      color: #123f61;
-      margin-bottom: 6px;
-    }
-
-    .department-summary-card .available-label {
-      font-size: 11px;
-      color: #718096;
-    }
-
-    /* =========================
-       OVERALL SUMMARY
-    ========================= */
-
-    .secondary-summary {
-      margin-bottom: 28px;
-    }
-
-    .secondary-summary h2 {
-      font-size: 16px;
-      color: #123f61;
-      margin-bottom: 10px;
+        width: calc(100% - 20px);
+        margin-top: 15px;
     }
 
     .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 9px;
     }
 
     .summary-card {
-      background: white;
-      border: 1px solid #e3eaf1;
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        padding: 13px;
     }
 
-    .summary-card .label {
-      font-size: 11px;
-      color: #718096;
-      margin-bottom: 5px;
+    .summary-number {
+        font-size: 24px;
     }
-
-    .summary-card .number {
-      font-size: 22px;
-      font-weight: 700;
-      color: #123f61;
-    }
-
-    /* =========================
-       BED STATUS HEADER
-    ========================= */
-
-    .status-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      margin-bottom: 15px;
-    }
-
-    .status-header h2 {
-      font-size: 18px;
-      color: #123f61;
-    }
-
-    .search-box {
-      width: 250px;
-      padding: 10px 13px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      outline: none;
-      background: white;
-      font-size: 13px;
-    }
-
-    .search-box:focus {
-      border-color: #123f61;
-      box-shadow: 0 0 0 2px rgba(18, 63, 97, 0.08);
-    }
-
-    /* =========================
-       DEPARTMENT SECTIONS
-    ========================= */
-
-    .department-section {
-      background: white;
-      border: 1px solid #e3eaf1;
-      border-radius: 12px;
-      padding: 17px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
-    }
-
-    .department-section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 13px;
-      gap: 15px;
-    }
-
-    .department-section-header h3 {
-      font-size: 15px;
-      color: #123f61;
-    }
-
-    .section-count {
-      font-size: 11px;
-      color: #718096;
-      white-space: nowrap;
-    }
-
-    /* =========================
-       BED CARDS
-    ========================= */
 
     .bed-grid {
-      display: grid;
-      grid-template-columns: repeat(9, minmax(55px, 1fr));
-      gap: 7px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
     }
 
     .bed-card {
-      min-height: 58px;
-      border-radius: 8px;
-      padding: 6px 5px;
-
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-
-      gap: 7px;
-      cursor: pointer;
-      user-select: none;
-
-      transition:
-        transform 0.15s ease,
-        box-shadow 0.15s ease;
-
-      border: 1px solid transparent;
-    }
-
-    .bed-card:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.10);
-    }
-
-    .bed-card:active {
-      transform: scale(0.97);
-    }
-
-    .bed-card.available {
-      background: #ecfdf3;
-      border-color: #b7ebc9;
-    }
-
-    .bed-card.occupied {
-      background: #fff1f1;
-      border-color: #f3b7b7;
+        min-height: 110px;
+        padding: 12px;
     }
 
     .bed-short-name {
-      font-size: 15px;
-      font-weight: 700;
-      color: #243447;
-      line-height: 1;
+        font-size: 19px;
     }
 
     .status-badge {
-      font-size: 7px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      padding: 3px 5px;
-      border-radius: 20px;
-      line-height: 1;
+        min-width: 68px;
+        padding: 6px 7px;
+        font-size: 9px;
     }
 
-    .available .status-badge {
-      color: #276749;
-      background: #c6f6d5;
+    .esi-popover {
+        width: 165px;
     }
+}
 
-    .occupied .status-badge {
-      color: #9b2c2c;
-      background: #fed7d7;
-    }
+@media (max-width: 380px) {
 
-    .search-hidden {
-      display: none;
-    }
-
-    /* =========================
-       ACTIVITY LOG
-    ========================= */
-
-    .activity-section {
-      background: white;
-      border: 1px solid #e3eaf1;
-      border-radius: 12px;
-      padding: 18px;
-      margin-top: 22px;
-      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
-    }
-
-    .activity-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      margin-bottom: 13px;
-    }
-
-    .activity-header h2 {
-      font-size: 17px;
-      color: #123f61;
-    }
-
-    /* Circular X clear button */
-
-    .clear-icon-button {
-      width: 30px;
-      height: 30px;
-
-      border: none;
-      border-radius: 50%;
-
-      background: #f1f3f5;
-      color: #64748b;
-
-      font-size: 22px;
-      font-weight: 400;
-      line-height: 28px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      cursor: pointer;
-
-      transition: 0.15s ease;
-    }
-
-    .clear-icon-button:hover {
-      background: #e2e6eb;
-      color: #334155;
-    }
-
-    .clear-icon-button:active {
-      transform: scale(0.92);
-    }
-
-    .activity-table-wrapper {
-      overflow-x: auto;
-    }
-
-    .activity-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    .activity-table th {
-      background: #f5f8fb;
-      color: #526274;
-      text-align: left;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 10px 12px;
-      border-bottom: 1px solid #dfe6ed;
-    }
-
-    .activity-table td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #edf1f5;
-      color: #334155;
-    }
-
-    .activity-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .activity-time {
-      white-space: nowrap;
-      font-weight: 600;
-    }
-
-    .activity-arrow {
-      color: #718096;
-      margin: 0 5px;
-    }
-
-    .log-occupied {
-      color: #c53030;
-      font-weight: 700;
-    }
-
-    .log-available {
-      color: #2f855a;
-      font-weight: 700;
-    }
-
-    .empty-log {
-      text-align: center;
-      color: #94a3b8;
-      padding: 18px !important;
-      font-style: italic;
-    }
-
-    /* =========================
-       CLEAR LOG MODAL
-    ========================= */
-
-    .modal-overlay {
-      display: none;
-
-      position: fixed;
-      inset: 0;
-
-      background: rgba(15, 23, 42, 0.45);
-
-      z-index: 9999;
-
-      align-items: center;
-      justify-content: center;
-
-      padding: 20px;
-    }
-
-    .modal-overlay.show {
-      display: flex;
-    }
-
-    .clear-modal {
-      width: 100%;
-      max-width: 470px;
-      max-height: 85vh;
-
-      background: white;
-
-      border-radius: 13px;
-
-      box-shadow:
-        0 12px 35px rgba(0, 0, 0, 0.18);
-
-      overflow: hidden;
-    }
-
-    .clear-modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-
-      gap: 15px;
-
-      padding: 18px 20px;
-
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    .clear-modal-header h3 {
-      font-size: 17px;
-      color: #123f61;
-      margin-bottom: 4px;
-    }
-
-    .clear-modal-header p {
-      font-size: 12px;
-      color: #718096;
-    }
-
-    .modal-close {
-      width: 28px;
-      height: 28px;
-
-      border: none;
-      border-radius: 50%;
-
-      background: #f1f3f5;
-      color: #64748b;
-
-      font-size: 20px;
-      line-height: 25px;
-
-      cursor: pointer;
-    }
-
-    .modal-close:hover {
-      background: #e2e6eb;
-    }
-
-    .select-all-row {
-      padding: 12px 20px;
-
-      background: #f8fafc;
-
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    .select-all-row label {
-      display: flex;
-      align-items: center;
-
-      gap: 9px;
-
-      font-size: 13px;
-      font-weight: 700;
-
-      color: #334155;
-
-      cursor: pointer;
-    }
-
-    .log-selection-list {
-      max-height: 330px;
-      overflow-y: auto;
-
-      padding: 8px 20px;
-    }
-
-    .log-selection-item {
-      display: flex;
-      align-items: center;
-
-      gap: 10px;
-
-      padding: 10px 4px;
-
-      border-bottom: 1px solid #f1f5f9;
-
-      cursor: pointer;
-    }
-
-    .log-selection-item:last-child {
-      border-bottom: none;
-    }
-
-    .log-selection-item:hover {
-      background: #f8fafc;
-    }
-
-    .log-selection-item input {
-      width: 15px;
-      height: 15px;
-
-      cursor: pointer;
-
-      flex-shrink: 0;
-    }
-
-    .log-selection-info {
-      display: flex;
-      flex-direction: column;
-
-      gap: 2px;
-    }
-
-    .log-selection-bed {
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-    }
-
-    .log-selection-status {
-      font-size: 10px;
-      color: #718096;
-    }
-
-    /* =========================
-       FOOTER
-    ========================= */
-
-    footer {
-      text-align: center;
-      color: #718096;
-      font-size: 11px;
-      padding: 10px 20px 25px;
-    }
-
-    /* =========================
-       RESPONSIVE
-    ========================= */
-
-    @media (max-width: 1000px) {
-
-      .department-summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .centered-summary-row {
-        width: 100%;
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      .summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .bed-grid {
-        grid-template-columns:
-          repeat(6, minmax(55px, 1fr));
-      }
-    }
-
-    @media (max-width: 700px) {
-
-      header {
-        padding: 15px 18px;
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .datetime {
-        text-align: left;
-      }
-
-      .container {
-        width: 92%;
-        margin-top: 18px;
-      }
-
-      .department-summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .centered-summary-row {
-        width: 100%;
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .status-header {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .search-box {
-        width: 100%;
-      }
-
-      .bed-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    @media (max-width: 450px) {
-
-      .department-summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .centered-summary-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .department-summary-card {
-        min-height: 100px;
-      }
-
-      .summary-grid {
+    .bed-grid {
         grid-template-columns: 1fr 1fr;
-      }
-
-      .bed-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      .activity-table {
-        min-width: 500px;
-      }
     }
 
-  </style>
-</head>
+    .bed-card {
+        min-height: 100px;
+    }
 
+    .bed-short-name {
+        font-size: 17px;
+    }
+}
+</style>
+</head>
 
 <body>
 
-  <!-- =========================
-       HEADER
-  ========================= -->
+<!-- =======================================================
+     HEADER
+======================================================= -->
 
-  <header>
+<header class="header">
+    <div class="header-inner">
+        <h1>ER Bed Monitoring System</h1>
+        <p>Emergency Department Bed Availability Monitoring</p>
+    </div>
+</header>
 
-    <div class="header-left">
 
-      <h1>
-        ER Bed Monitoring System
-      </h1>
+<main class="container">
 
-      <p>
-        Emergency Department Bed Availability Monitoring
-      </p>
+<!-- =======================================================
+     SUMMARY
+======================================================= -->
 
+<section class="summary-grid">
+
+    <div class="summary-card">
+        <div class="summary-label">Total Beds / Rooms</div>
+        <div class="summary-number total" id="totalCount">23</div>
     </div>
 
-
-    <div class="datetime">
-
-      <div
-        class="date"
-        id="currentDate">
-      </div>
-
-      <div
-        class="time"
-        id="currentTime">
-      </div>
-
+    <div class="summary-card">
+        <div class="summary-label">Available</div>
+        <div class="summary-number available" id="availableCount">23</div>
     </div>
 
-  </header>
+    <div class="summary-card">
+        <div class="summary-label">Occupied</div>
+        <div class="summary-number occupied" id="occupiedCount">0</div>
+    </div>
 
+    <div class="summary-card">
+        <div class="summary-label">Occupancy Rate</div>
+        <div class="summary-number total" id="occupancyRate">0%</div>
+    </div>
 
-  <main class="container">
+</section>
 
 
-    <!-- =========================
-         DEPARTMENT AVAILABILITY
-    ========================= -->
+<!-- =======================================================
+     SEARCH
+======================================================= -->
 
-    <section class="primary-summary">
+<section class="control-panel">
 
-      <h2>
-        Department Availability
-      </h2>
-
-
-      <!-- FIRST ROW -->
-
-      <div class="department-summary-grid">
-
-
-        <div class="department-summary-card">
-
-          <div class="department-name">
-            Medicine
-          </div>
-
-          <div
-            class="available-number"
-            id="medicineAvailableSummary">
-            9
-          </div>
-
-          <div class="available-label">
-            Available
-          </div>
-
-        </div>
-
-
-        <div class="department-summary-card">
-
-          <div class="department-name">
-            Surgery
-          </div>
-
-          <div
-            class="available-number"
-            id="surgeryAvailableSummary">
-            4
-          </div>
-
-          <div class="available-label">
-            Available
-          </div>
-
-        </div>
-
-
-        <div class="department-summary-card">
-
-          <div class="department-name">
-            Pediatric
-          </div>
-
-          <div
-            class="available-number"
-            id="pediatricAvailableSummary">
-            4
-          </div>
-
-          <div class="available-label">
-            Available
-          </div>
-
-        </div>
-
-
-        <div class="department-summary-card">
-
-          <div class="department-name">
-            Isolation
-          </div>
-
-          <div
-            class="available-number"
-            id="isolationAvailableSummary">
-            1
-          </div>
-
-          <div class="available-label">
-            Available
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <!-- SECOND ROW -->
-
-      <div class="centered-summary-row">
-
-
-        <div class="department-summary-card">
-
-          <div class="department-name">
-            Decontamination
-          </div>
-
-          <div
-            class="available-number"
-            id="decontaminationAvailableSummary">
-            1
-          </div>
-
-          <div class="available-label">
-            Available
-          </div>
-
-        </div>
-
-
-        <div class="department-summary-card">
-
-          <div class="department-name">
-            Observation
-          </div>
-
-          <div
-            class="available-number"
-            id="observationAvailableSummary">
-            3
-          </div>
-
-          <div class="available-label">
-            Available
-          </div>
-
-        </div>
-
-
-        <div class="department-summary-card">
-
-          <div class="department-name">
-            Minor OR
-          </div>
-
-          <div
-            class="available-number"
-            id="minorORAvailableSummary">
-            1
-          </div>
-
-          <div class="available-label">
-            Available
-          </div>
-
-        </div>
-
-
-      </div>
-
-    </section>
-
-
-    <!-- =========================
-         OVERALL SUMMARY
-    ========================= -->
-
-    <section class="secondary-summary">
-
-      <h2>
-        Overall Summary
-      </h2>
-
-
-      <div class="summary-grid">
-
-
-        <div class="summary-card">
-
-          <div class="label">
-            Total Beds / Rooms
-          </div>
-
-          <div
-            class="number"
-            id="totalCount">
-            23
-          </div>
-
-        </div>
-
-
-        <div class="summary-card">
-
-          <div class="label">
-            Available
-          </div>
-
-          <div
-            class="number"
-            id="availableCount">
-            23
-          </div>
-
-        </div>
-
-
-        <div class="summary-card">
-
-          <div class="label">
-            Occupied
-          </div>
-
-          <div
-            class="number"
-            id="occupiedCount">
-            0
-          </div>
-
-        </div>
-
-
-        <div class="summary-card">
-
-          <div class="label">
-            Occupancy Rate
-          </div>
-
-          <div
-            class="number"
-            id="occupancyCount">
-            0%
-          </div>
-
-        </div>
-
-
-      </div>
-
-    </section>
-
-
-    <!-- =========================
-         BED AND ROOM STATUS
-    ========================= -->
-
-    <section>
-
-
-      <div class="status-header">
-
-        <h2>
-          Bed and Room Status
-        </h2>
-
-
+    <div class="search-wrapper">
         <input
-          type="text"
-          id="searchInput"
-          class="search-box"
-          placeholder="Search bed or room..."
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search bed or room..."
+            autocomplete="off"
         >
+    </div>
 
-      </div>
+</section>
 
 
-      <!-- MEDICINE -->
+<!-- =======================================================
+     ESI LEGEND
+======================================================= -->
 
-      <div class="department-section">
+<section class="legend">
 
-        <div class="department-section-header">
+    <div class="legend-title">
+        Emergency Severity Index
+    </div>
 
-          <h3>
-            Medicine
-          </h3>
+    <div class="legend-items">
 
-          <div
-            class="section-count"
-            id="medicineSectionCount">
-            9 available / 0 occupied
-          </div>
-
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#7f1d1d;"></span>
+            ESI 1
         </div>
 
-        <div
-          class="bed-grid"
-          id="medicineBeds">
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#dc2626;"></span>
+            ESI 2
         </div>
 
-      </div>
-
-
-      <!-- SURGERY -->
-
-      <div class="department-section">
-
-        <div class="department-section-header">
-
-          <h3>
-            Surgery
-          </h3>
-
-          <div
-            class="section-count"
-            id="surgerySectionCount">
-            4 available / 0 occupied
-          </div>
-
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#f97316;"></span>
+            ESI 3
         </div>
 
-        <div
-          class="bed-grid"
-          id="surgeryBeds">
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#16a34a;"></span>
+            ESI 4
         </div>
 
-      </div>
-
-
-      <!-- PEDIATRIC -->
-
-      <div class="department-section">
-
-        <div class="department-section-header">
-
-          <h3>
-            Pediatric
-          </h3>
-
-          <div
-            class="section-count"
-            id="pediatricSectionCount">
-            4 available / 0 occupied
-          </div>
-
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#2563eb;"></span>
+            ESI 5
         </div>
 
-        <div
-          class="bed-grid"
-          id="pediatricBeds">
+    </div>
+
+</section>
+
+
+<!-- =======================================================
+     BED CONTAINER
+======================================================= -->
+
+<div id="bedContainer"></div>
+
+
+<!-- =======================================================
+     ACTIVITY LOG
+======================================================= -->
+
+<section class="activity-section">
+
+    <div class="activity-header">
+
+        <div class="activity-title">
+            Activity Log
         </div>
-
-      </div>
-
-
-      <!-- ISOLATION -->
-
-      <div class="department-section">
-
-        <div class="department-section-header">
-
-          <h3>
-            Isolation
-          </h3>
-
-          <div
-            class="section-count"
-            id="isolationSectionCount">
-            1 available / 0 occupied
-          </div>
-
-        </div>
-
-        <div
-          class="bed-grid"
-          id="isolationBeds">
-        </div>
-
-      </div>
-
-
-      <!-- DECONTAMINATION -->
-
-      <div class="department-section">
-
-        <div class="department-section-header">
-
-          <h3>
-            Decontamination
-          </h3>
-
-          <div
-            class="section-count"
-            id="decontaminationSectionCount">
-            1 available / 0 occupied
-          </div>
-
-        </div>
-
-        <div
-          class="bed-grid"
-          id="decontaminationBeds">
-        </div>
-
-      </div>
-
-
-      <!-- OBSERVATION -->
-
-      <div class="department-section">
-
-        <div class="department-section-header">
-
-          <h3>
-            Observation
-          </h3>
-
-          <div
-            class="section-count"
-            id="observationSectionCount">
-            3 available / 0 occupied
-          </div>
-
-        </div>
-
-        <div
-          class="bed-grid"
-          id="observationBeds">
-        </div>
-
-      </div>
-
-
-      <!-- MINOR OR -->
-
-      <div class="department-section">
-
-        <div class="department-section-header">
-
-          <h3>
-            Minor OR
-          </h3>
-
-          <div
-            class="section-count"
-            id="minorORSectionCount">
-            1 available / 0 occupied
-          </div>
-
-        </div>
-
-        <div
-          class="bed-grid"
-          id="minorORBeds">
-        </div>
-
-      </div>
-
-
-    </section>
-
-
-    <!-- =========================
-         BED ACTIVITY LOG
-    ========================= -->
-
-    <section class="activity-section">
-
-
-      <div class="activity-header">
-
-        <h2>
-          Bed Activity Log
-        </h2>
-
-
-        <!-- ONLY CIRCULAR X -->
 
         <button
-          type="button"
-          class="clear-icon-button"
-          onclick="openClearLogs()"
-          title="Clear activity logs"
-          aria-label="Clear activity logs">
-          ×
+            type="button"
+            class="clear-log-btn"
+            id="clearLogButton"
+        >
+            Clear Activity Logs
         </button>
 
-      </div>
+    </div>
 
 
-      <div class="activity-table-wrapper">
+    <div class="activity-table-wrapper">
 
         <table class="activity-table">
 
-          <thead>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Bed / Room</th>
+                    <th>Status</th>
+                    <th>ESI</th>
+                </tr>
+            </thead>
 
-            <tr>
-
-              <th>
-                Time
-              </th>
-
-              <th>
-                Bed / Room
-              </th>
-
-              <th>
-                Status
-              </th>
-
-            </tr>
-
-          </thead>
-
-
-          <tbody id="activityLogBody">
-
-            <tr id="emptyLogRow">
-
-              <td
-                colspan="3"
-                class="empty-log">
-
-                No bed activity recorded yet.
-
-              </td>
-
-            </tr>
-
-          </tbody>
+            <tbody id="activityTableBody">
+            </tbody>
 
         </table>
 
-      </div>
+    </div>
 
-    </section>
+</section>
 
-
-  </main>
-
-
-  <!-- =========================
-       CLEAR LOG MODAL
-  ========================= -->
-
-  <div
-    id="clearLogsModal"
-    class="modal-overlay">
+</main>
 
 
-    <div class="clear-modal">
+<!-- =======================================================
+     CLEAR LOG MODAL
+======================================================= -->
 
+<div
+    class="modal-overlay"
+    id="clearLogModal"
+>
 
-      <div class="clear-modal-header">
+    <div class="modal">
 
+        <h3>Clear Activity Logs?</h3>
 
-        <div>
+        <p>
+            This will clear the currently displayed activity records.
+            Occupied beds will remain occupied and their current status
+            will not be changed.
+        </p>
 
-          <h3>
-            Clear Activity Logs
-          </h3>
+        <div class="modal-actions">
 
-          <p>
-            Select a log to clear it.
-          </p>
+            <button
+                type="button"
+                class="modal-btn modal-cancel"
+                id="cancelClearLog"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="modal-btn modal-confirm"
+                id="confirmClearLog"
+            >
+                Clear Logs
+            </button>
 
         </div>
-
-
-        <button
-          type="button"
-          class="modal-close"
-          onclick="closeClearLogs()"
-          aria-label="Close">
-          ×
-        </button>
-
-
-      </div>
-
-
-      <!-- SELECT ALL -->
-
-      <div class="select-all-row">
-
-        <label>
-
-          <input
-            type="checkbox"
-            id="selectAllLogs"
-            onchange="selectAllAndClear()"
-          >
-
-          <span>
-            Select All
-          </span>
-
-        </label>
-
-      </div>
-
-
-      <!-- LOG LIST -->
-
-      <div
-        id="logSelectionList"
-        class="log-selection-list">
-      </div>
-
 
     </div>
 
-  </div>
+</div>
 
 
-  <!-- =========================
-       FOOTER
-  ========================= -->
+<!-- =======================================================
+     FOOTER
+======================================================= -->
 
-  <footer>
-
-    ER Bed Monitoring System Prototype
-
-  </footer>
+<footer class="footer">
+    ER Bed Monitoring System
+</footer>
 
 
-  <!-- =========================
-       JAVASCRIPT
-  ========================= -->
+<script>
 
-  <script>
+/* =========================================================
+   BED DATABASE
+========================================================= */
 
+const beds = [
 
-    /* =====================================================
-       BED DATABASE
-    ===================================================== */
+    /* Medicine */
+    {
+        department: "Medicine",
+        short: "M1",
+        full: "Medicine 1"
+    },
+    {
+        department: "Medicine",
+        short: "M2",
+        full: "Medicine 2"
+    },
+    {
+        department: "Medicine",
+        short: "M3",
+        full: "Medicine 3"
+    },
+    {
+        department: "Medicine",
+        short: "M4",
+        full: "Medicine 4"
+    },
+    {
+        department: "Medicine",
+        short: "M5",
+        full: "Medicine 5"
+    },
+    {
+        department: "Medicine",
+        short: "M6",
+        full: "Medicine 6"
+    },
+    {
+        department: "Medicine",
+        short: "M7",
+        full: "Medicine 7"
+    },
+    {
+        department: "Medicine",
+        short: "M8",
+        full: "Medicine 8"
+    },
+    {
+        department: "Medicine",
+        short: "M9",
+        full: "Medicine 9"
+    },
 
-    const beds = {
+    /* Surgery */
+    {
+        department: "Surgery",
+        short: "S1",
+        full: "Surgery 1"
+    },
+    {
+        department: "Surgery",
+        short: "S2",
+        full: "Surgery 2"
+    },
+    {
+        department: "Surgery",
+        short: "S3",
+        full: "Surgery 3"
+    },
+    {
+        department: "Surgery",
+        short: "S4",
+        full: "Surgery 4"
+    },
 
-      medicine: [
+    /* Pediatric */
+    {
+        department: "Pediatric",
+        short: "P1",
+        full: "Pediatric 1"
+    },
+    {
+        department: "Pediatric",
+        short: "P2",
+        full: "Pediatric 2"
+    },
+    {
+        department: "Pediatric",
+        short: "P3",
+        full: "Pediatric 3"
+    },
+    {
+        department: "Pediatric",
+        short: "P4",
+        full: "Pediatric 4"
+    },
 
-        { short: "M1", full: "Medicine 01" },
-        { short: "M2", full: "Medicine 02" },
-        { short: "M3", full: "Medicine 03" },
-        { short: "M4", full: "Medicine 04" },
-        { short: "M5", full: "Medicine 05" },
-        { short: "M6", full: "Medicine 06" },
-        { short: "M7", full: "Medicine 07" },
-        { short: "M8", full: "Medicine 08" },
-        { short: "M9", full: "Medicine 09" }
+    /* Isolation */
+    {
+        department: "Isolation",
+        short: "I1",
+        full: "Isolation 1"
+    },
 
-      ],
+    /* Observation */
+    {
+        department: "Observation",
+        short: "O1",
+        full: "Observation 1"
+    },
+    {
+        department: "Observation",
+        short: "O2",
+        full: "Observation 2"
+    },
+    {
+        department: "Observation",
+        short: "O3",
+        full: "Observation 3"
+    },
 
+    /* Minor OR */
+    {
+        department: "Minor OR",
+        short: "OR1",
+        full: "Minor OR 1"
+    },
 
-      surgery: [
-
-        { short: "S1", full: "Surgery 01" },
-        { short: "S2", full: "Surgery 02" },
-        { short: "S3", full: "Surgery 03" },
-        { short: "S4", full: "Surgery 04" }
-
-      ],
-
-
-      pediatric: [
-
-        { short: "P1", full: "Pediatric 01" },
-        { short: "P2", full: "Pediatric 02" },
-        { short: "P3", full: "Pediatric 03" },
-        { short: "P4", full: "Pediatric 04" }
-
-      ],
-
-
-      isolation: [
-
-        {
-          short: "I1",
-          full: "Isolation Room 01"
-        }
-
-      ],
-
-
-      decontamination: [
-
-        {
-          short: "D1",
-          full: "Decontamination Room 01"
-        }
-
-      ],
-
-
-      observation: [
-
-        {
-          short: "O1",
-          full: "Observation Bed 01"
-        },
-
-        {
-          short: "O2",
-          full: "Observation Bed 02"
-        },
-
-        {
-          short: "O3",
-          full: "Observation Bed 03"
-        }
-
-      ],
-
-
-      minorOR: [
-
-        {
-          short: "OR1",
-          full: "Minor OR 01"
-        }
-
-      ]
-
-    };
-
-
-    /* =====================================================
-       BED STATUS
-    ===================================================== */
-
-    const bedStatus = {};
-
-
-    Object.keys(beds).forEach(
-      section => {
-
-        beds[section].forEach(
-          item => {
-
-            bedStatus[item.full] =
-              "Available";
-
-          }
-        );
-
-      }
-    );
-
-
-    /* =====================================================
-       ACTIVITY TRACKING
-       
-       activityRecords:
-       Tracks current occupancy.
-
-       clearedActiveLogs:
-       Remembers that a visible log was manually cleared
-       while the bed was still occupied.
-    ===================================================== */
-
-    const activityRecords = {};
-
-    const clearedActiveLogs = {};
-
-
-    /* =====================================================
-       TIME FORMAT
-    ===================================================== */
-
-    function formatActivityTime(date) {
-
-      return date.toLocaleTimeString(
-        "en-US",
-        {
-          hour: "numeric",
-          minute: "2-digit"
-        }
-      );
-
+    /* Decontamination */
+    {
+        department: "Decontamination",
+        short: "D1",
+        full: "Decontamination 1"
     }
 
-
-    /* =====================================================
-       RENDER ALL BEDS
-    ===================================================== */
-
-    function renderBeds() {
+];
 
 
-      Object.keys(beds).forEach(
-        section => {
+/* =========================================================
+   APPLICATION STATE
+========================================================= */
+
+const bedStatus = {};
+const bedESI = {};
+const activityRecords = {};
+let clearedActiveLogs = false;
 
 
-          const container =
-            document.getElementById(
-              section + "Beds"
-            );
+/* =========================================================
+   INITIALIZE BEDS
+========================================================= */
+
+beds.forEach(function(item) {
+
+    bedStatus[item.full] = "Available";
+    bedESI[item.full] = "";
+
+});
 
 
-          container.innerHTML = "";
+/* =========================================================
+   DOM REFERENCES
+========================================================= */
+
+const bedContainer =
+    document.getElementById("bedContainer");
+
+const searchInput =
+    document.getElementById("searchInput");
+
+const activityTableBody =
+    document.getElementById("activityTableBody");
+
+const totalCount =
+    document.getElementById("totalCount");
+
+const availableCount =
+    document.getElementById("availableCount");
+
+const occupiedCount =
+    document.getElementById("occupiedCount");
+
+const occupancyRate =
+    document.getElementById("occupancyRate");
+
+const clearLogButton =
+    document.getElementById("clearLogButton");
+
+const clearLogModal =
+    document.getElementById("clearLogModal");
+
+const cancelClearLog =
+    document.getElementById("cancelClearLog");
+
+const confirmClearLog =
+    document.getElementById("confirmClearLog");
 
 
-          beds[section].forEach(
-            item => {
+/* =========================================================
+   ESI CLASS
+========================================================= */
+
+function getESIClass(esi) {
+
+    if (esi === "ESI 1") {
+        return "esi-1";
+    }
+
+    if (esi === "ESI 2") {
+        return "esi-2";
+    }
+
+    if (esi === "ESI 3") {
+        return "esi-3";
+    }
+
+    if (esi === "ESI 4") {
+        return "esi-4";
+    }
+
+    if (esi === "ESI 5") {
+        return "esi-5";
+    }
+
+    return "";
+
+}
 
 
-              const status =
-                bedStatus[item.full];
+/* =========================================================
+   RENDER BEDS
+========================================================= */
+
+function renderBeds() {
+
+    const searchTerm =
+        searchInput.value.trim().toLowerCase();
+
+    bedContainer.innerHTML = "";
 
 
-              const card =
-                document.createElement(
-                  "div"
-                );
+    const filteredBeds = beds.filter(function(item) {
+
+        return (
+            item.short.toLowerCase().includes(searchTerm) ||
+            item.full.toLowerCase().includes(searchTerm) ||
+            item.department.toLowerCase().includes(searchTerm)
+        );
+
+    });
 
 
-              card.className =
-                "bed-card " +
-                (
-                  status === "Available"
-                    ? "available"
-                    : "occupied"
-                );
+    const departments = [];
+
+    filteredBeds.forEach(function(item) {
+
+        if (!departments.includes(item.department)) {
+            departments.push(item.department);
+        }
+
+    });
 
 
-              card.dataset.bed =
+    departments.forEach(function(department) {
+
+        const departmentBeds =
+            filteredBeds.filter(function(item) {
+                return item.department === department;
+            });
+
+
+        const departmentSection =
+            document.createElement("section");
+
+        departmentSection.className =
+            "department";
+
+
+        const departmentHeader =
+            document.createElement("div");
+
+        departmentHeader.className =
+            "department-header";
+
+
+        const title =
+            document.createElement("div");
+
+        title.className =
+            "department-title";
+
+        title.textContent =
+            department;
+
+
+        const count =
+            document.createElement("div");
+
+        count.className =
+            "department-count";
+
+        count.textContent =
+            departmentBeds.length + " bed" +
+            (departmentBeds.length === 1 ? "" : "s");
+
+
+        departmentHeader.appendChild(title);
+        departmentHeader.appendChild(count);
+
+
+        const grid =
+            document.createElement("div");
+
+        grid.className =
+            "bed-grid";
+
+
+        departmentBeds.forEach(function(item) {
+
+            const card =
+                document.createElement("div");
+
+            card.className =
+                "bed-card";
+
+
+            card.dataset.bed =
                 item.full;
 
 
-              card.dataset.short =
-                item.short;
+            const status =
+                bedStatus[item.full];
+
+            const esi =
+                bedESI[item.full];
 
 
-              card.innerHTML = `
+            card.classList.add(
+                status === "Available"
+                    ? "available"
+                    : "occupied"
+            );
 
-                <div class="bed-short-name">
 
-                  ${item.short}
+            if (esi) {
+                card.classList.add(
+                    getESIClass(esi)
+                );
+            }
+
+
+            /* ---------------------------------------------
+               CARD CONTENT
+            --------------------------------------------- */
+
+            card.innerHTML = `
+
+                <div>
+
+                    <div class="bed-name-row">
+
+                        <div>
+
+                            <div class="bed-short-name">
+                                ${item.short}
+                            </div>
+
+                            <div class="bed-full-name">
+                                ${item.full}
+                            </div>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            class="status-badge ${
+                                status === "Available"
+                                    ? "available"
+                                    : "occupied"
+                            }"
+                        >
+                            ${status.toUpperCase()}
+                        </button>
+
+                    </div>
+
+                    <div class="
+                        esi-label
+                        ${esi ? getESIClass(esi) : "none"}
+                    ">
+                        ${
+                            esi
+                                ? esi
+                                : "No ESI selected"
+                        }
+                    </div>
 
                 </div>
 
-
-                <span class="status-badge">
-
-                  ${status.toUpperCase()}
-
-                </span>
-
-              `;
+            `;
 
 
-              card.addEventListener(
+            /* ---------------------------------------------
+               WHOLE CARD CLICK
+               
+               AVAILABLE:
+               1. Automatically becomes occupied
+               2. ESI popup automatically opens
+
+               OCCUPIED:
+               ESI popup opens again
+            --------------------------------------------- */
+
+            card.addEventListener(
                 "click",
-                function() {
+                function(event) {
 
-                  toggleBed(
-                    item.full
-                  );
+                    /*
+                     * If user clicked the status button,
+                     * do not trigger the whole-card ESI action.
+                     */
+                    if (
+                        event.target.closest(
+                            ".status-badge"
+                        )
+                    ) {
+                        return;
+                    }
+
+
+                    /*
+                     * AVAILABLE BED
+                     */
+                    if (
+                        bedStatus[item.full] ===
+                        "Available"
+                    ) {
+
+                        toggleBed(item.full);
+
+
+                        /*
+                         * toggleBed() rerenders
+                         * the entire bed area.
+                         *
+                         * Find the newly rendered card.
+                         */
+                        const updatedCard =
+                            document.querySelector(
+                                `.bed-card[data-bed="${item.full}"]`
+                            );
+
+
+                        if (updatedCard) {
+
+                            openESIPopover(
+                                updatedCard,
+                                item.full,
+                                item.short
+                            );
+
+                        }
+
+                        return;
+                    }
+
+
+                    /*
+                     * OCCUPIED BED
+                     *
+                     * Clicking anywhere on the whole
+                     * card opens ESI selection again.
+                     */
+                    openESIPopover(
+                        card,
+                        item.full,
+                        item.short
+                    );
 
                 }
-              );
+            );
 
 
-              container.appendChild(
-                card
-              );
+            /* ---------------------------------------------
+               STATUS BUTTON
+               
+               This is the Available / Occupied toggle.
+            --------------------------------------------- */
+
+            const statusBadge =
+                card.querySelector(
+                    ".status-badge"
+                );
 
 
-            }
-          );
+            statusBadge.addEventListener(
+                "click",
+                function(event) {
+
+                    event.stopPropagation();
+
+                    toggleBed(item.full);
+
+                }
+            );
 
 
-        }
-      );
+            grid.appendChild(card);
+
+        });
 
 
-      updateSummary();
+        departmentSection.appendChild(
+            departmentHeader
+        );
 
-      updateDepartmentCounts();
+        departmentSection.appendChild(
+            grid
+        );
 
-      updateSectionCounts();
+        bedContainer.appendChild(
+            departmentSection
+        );
 
-      searchBeds();
+    });
 
 
+    updateSummary();
+
+}
+
+
+/* =========================================================
+   OPEN ESI POPOVER
+========================================================= */
+
+function openESIPopover(
+    card,
+    bed,
+    shortName
+) {
+
+    /*
+     * Prevent duplicate popovers.
+     */
+    const existing =
+        card.querySelector(".esi-popover");
+
+    if (existing) {
+        existing.remove();
+        return;
     }
 
 
-    /* =====================================================
-       TOGGLE BED STATUS
-    ===================================================== */
+    const popover =
+        document.createElement("div");
 
-    function toggleBed(bed) {
+    popover.className =
+        "esi-popover";
 
 
-      const oldStatus =
-        bedStatus[bed];
+    const title =
+        document.createElement("div");
 
+    title.className =
+        "esi-popover-title";
 
-      const newStatus =
-        oldStatus === "Available"
-          ? "Occupied"
-          : "Available";
+    title.textContent =
+        shortName + " • Select ESI";
 
 
-      bedStatus[bed] =
-        newStatus;
+    const options =
+        document.createElement("div");
 
+    options.className =
+        "esi-options";
 
-      const now =
-        new Date();
 
+    const esiValues = [
+        "ESI 1",
+        "ESI 2",
+        "ESI 3",
+        "ESI 4",
+        "ESI 5"
+    ];
 
-      /* AVAILABLE → OCCUPIED */
 
-      if (
-        oldStatus === "Available" &&
-        newStatus === "Occupied"
-      ) {
+    esiValues.forEach(function(esi) {
 
-        createOccupiedActivity(
-          bed,
-          now
-        );
+        const option =
+            document.createElement("button");
 
-      }
+        option.type =
+            "button";
 
+        option.className =
+            "esi-option " +
+            getESIClass(esi);
 
-      /* OCCUPIED → AVAILABLE */
 
-      if (
-        oldStatus === "Occupied" &&
-        newStatus === "Available"
-      ) {
-
-        completeOccupiedActivity(
-          bed,
-          now
-        );
-
-      }
-
-
-      renderBeds();
-
-    }
-
-
-    /* =====================================================
-       CREATE OCCUPIED LOG
-    ===================================================== */
-
-    function createOccupiedActivity(
-      bed,
-      time
-    ) {
-
-
-      const tbody =
-        document.getElementById(
-          "activityLogBody"
-        );
-
-
-      const emptyRow =
-        document.getElementById(
-          "emptyLogRow"
-        );
-
-
-      if (emptyRow) {
-
-        emptyRow.remove();
-
-      }
-
-
-      /*
-         New occupancy cycle.
-
-         If a previous log for the same bed
-         was cleared, reset that flag.
-      */
-
-      delete clearedActiveLogs[bed];
-
-
-      const row =
-        document.createElement(
-          "tr"
-        );
-
-
-      row.dataset.bed =
-        bed;
-
-
-      row.dataset.startTime =
-        formatActivityTime(time);
-
-
-      row.innerHTML = `
-
-        <td class="activity-time">
-
-          ${formatActivityTime(time)}
-
-        </td>
-
-
-        <td>
-
-          ${bed}
-
-        </td>
-
-
-        <td>
-
-          <span class="log-occupied">
-
-            Occupied
-
-          </span>
-
-        </td>
-
-      `;
-
-
-      /*
-         Newest log goes to the top.
-      */
-
-      tbody.insertBefore(
-        row,
-        tbody.firstChild
-      );
-
-
-      /*
-         Save internal occupancy record.
-      */
-
-      activityRecords[bed] = {
-
-        startTime: time,
-
-        row: row,
-
-        visible: true
-
-      };
-
-    }
-
-
-    /* =====================================================
-       COMPLETE OCCUPIED LOG
-    ===================================================== */
-
-    function completeOccupiedActivity(
-      bed,
-      availableTime
-    ) {
-
-
-      const record =
-        activityRecords[bed];
-
-
-      /*
-         NORMAL CASE
-
-         The activity log still exists.
-      */
-
-      if (
-        record &&
-        record.visible === true &&
-        record.row
-      ) {
-
-
-        record.row.innerHTML = `
-
-          <td class="activity-time">
-
-            ${formatActivityTime(
-              record.startTime
-            )}
-
-            <span class="activity-arrow">
-
-              →
-
-            </span>
-
-            ${formatActivityTime(
-              availableTime
-            )}
-
-          </td>
-
-
-          <td>
-
-            ${bed}
-
-          </td>
-
-
-          <td>
-
-            <span class="log-occupied">
-
-              Occupied
-
-            </span>
-
-
-            <span class="activity-arrow">
-
-              →
-
-            </span>
-
-
-            <span class="log-available">
-
-              Available
-
-            </span>
-
-          </td>
-
-        `;
-
-
-        record.row.dataset.endTime =
-          formatActivityTime(
-            availableTime
-          );
+        option.textContent =
+            esi.replace("ESI ", "");
 
 
         /*
-           Occupancy cycle complete.
-        */
+         * Highlight currently selected ESI.
+         */
+        if (bedESI[bed] === esi) {
 
-        delete activityRecords[bed];
-
-        delete clearedActiveLogs[bed];
-
-
-        return;
-
-      }
-
-
-      /*
-         IMPORTANT FIX
-
-         If the user previously cleared the log
-         while the bed was occupied, do NOT create
-         another log when the bed becomes available.
-      */
-
-      if (
-        clearedActiveLogs[bed] === true
-      ) {
-
-
-        delete activityRecords[bed];
-
-        delete clearedActiveLogs[bed];
-
-
-        return;
-
-      }
-
-
-      /*
-         SAFETY FALLBACK
-
-         Never create a fake
-         "— → Available" record.
-      */
-
-      delete activityRecords[bed];
-
-    }
-
-
-    /* =====================================================
-       UPDATE OVERALL SUMMARY
-    ===================================================== */
-
-    function updateSummary() {
-
-
-      const total =
-        Object.keys(
-          bedStatus
-        ).length;
-
-
-      let occupied = 0;
-
-
-      Object.values(
-        bedStatus
-      ).forEach(
-        status => {
-
-          if (
-            status === "Occupied"
-          ) {
-
-            occupied++;
-
-          }
+            option.classList.add(
+                "selected"
+            );
 
         }
-      );
 
 
-      const available =
-        total - occupied;
+        option.title =
+            esi;
 
 
-      const occupancyRate =
-        total === 0
-          ? 0
-          : Math.round(
-              (
-                occupied /
-                total
-              ) * 100
-            );
+        option.addEventListener(
+            "click",
+            function(event) {
 
+                event.stopPropagation();
 
-      document.getElementById(
-        "totalCount"
-      ).textContent =
-        total;
-
-
-      document.getElementById(
-        "availableCount"
-      ).textContent =
-        available;
-
-
-      document.getElementById(
-        "occupiedCount"
-      ).textContent =
-        occupied;
-
-
-      document.getElementById(
-        "occupancyCount"
-      ).textContent =
-        occupancyRate + "%";
-
-    }
-
-
-    /* =====================================================
-       UPDATE DEPARTMENT SUMMARY
-    ===================================================== */
-
-    function updateDepartmentCounts() {
-
-
-      Object.keys(
-        beds
-      ).forEach(
-        section => {
-
-
-          let occupied = 0;
-
-
-          beds[section].forEach(
-            item => {
-
-              if (
-                bedStatus[item.full] ===
-                "Occupied"
-              ) {
-
-                occupied++;
-
-              }
-
-            }
-          );
-
-
-          const total =
-            beds[section].length;
-
-
-          const available =
-            total - occupied;
-
-
-          const element =
-            document.getElementById(
-              section +
-              "AvailableSummary"
-            );
-
-
-          if (element) {
-
-            element.textContent =
-              available;
-
-          }
-
-        }
-      );
-
-    }
-
-
-    /* =====================================================
-       UPDATE SECTION COUNTS
-    ===================================================== */
-
-    function updateSectionCounts() {
-
-
-      Object.keys(
-        beds
-      ).forEach(
-        section => {
-
-
-          let occupied = 0;
-
-
-          beds[section].forEach(
-            item => {
-
-              if (
-                bedStatus[item.full] ===
-                "Occupied"
-              ) {
-
-                occupied++;
-
-              }
-
-            }
-          );
-
-
-          const total =
-            beds[section].length;
-
-
-          const available =
-            total - occupied;
-
-
-          const element =
-            document.getElementById(
-              section +
-              "SectionCount"
-            );
-
-
-          if (element) {
-
-            element.textContent =
-              available +
-              " available / " +
-              occupied +
-              " occupied";
-
-          }
-
-        }
-      );
-
-    }
-
-
-    /* =====================================================
-       SEARCH BEDS
-    ===================================================== */
-
-    function searchBeds() {
-
-
-      const search =
-        document
-          .getElementById(
-            "searchInput"
-          )
-          .value
-          .toLowerCase()
-          .trim();
-
-
-      document
-        .querySelectorAll(
-          ".bed-card"
-        )
-        .forEach(
-          card => {
-
-
-            const fullName =
-              card.dataset.bed
-                .toLowerCase();
-
-
-            const shortName =
-              card.dataset.short
-                .toLowerCase();
-
-
-            if (
-              fullName.includes(search) ||
-              shortName.includes(search)
-            ) {
-
-              card.classList.remove(
-                "search-hidden"
-              );
-
-            } else {
-
-              card.classList.add(
-                "search-hidden"
-              );
-
-            }
-
-          }
-        );
-
-    }
-
-
-    /* =====================================================
-       DATE AND TIME
-    ===================================================== */
-
-    function updateDateTime() {
-
-
-      const now =
-        new Date();
-
-
-      document.getElementById(
-        "currentDate"
-      ).textContent =
-
-        now.toLocaleDateString(
-          "en-US",
-          {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            year: "numeric"
-          }
-        );
-
-
-      document.getElementById(
-        "currentTime"
-      ).textContent =
-
-        now.toLocaleTimeString(
-          "en-US",
-          {
-            hour: "numeric",
-            minute: "2-digit",
-            second: "2-digit"
-          }
-        );
-
-    }
-
-
-    /* =====================================================
-       OPEN CLEAR LOGS MODAL
-    ===================================================== */
-
-    function openClearLogs() {
-
-
-      const modal =
-        document.getElementById(
-          "clearLogsModal"
-        );
-
-
-      const list =
-        document.getElementById(
-          "logSelectionList"
-        );
-
-
-      /*
-         Always rebuild the modal
-         from the currently visible logs.
-      */
-
-      list.innerHTML = "";
-
-
-      const rows =
-        Array.from(
-          document.querySelectorAll(
-            "#activityLogBody tr:not(#emptyLogRow)"
-          )
-        );
-
-
-      /*
-         No logs.
-      */
-
-      if (
-        rows.length === 0
-      ) {
-
-
-        list.innerHTML = `
-
-          <div class="empty-log">
-
-            No bed activity logs to clear.
-
-          </div>
-
-        `;
-
-
-        document.getElementById(
-          "selectAllLogs"
-        ).checked = false;
-
-
-        modal.classList.add(
-          "show"
-        );
-
-
-        return;
-
-      }
-
-
-      /*
-         Create checkbox for each log.
-      */
-
-      rows.forEach(
-        row => {
-
-
-          const cells =
-            row.querySelectorAll(
-              "td"
-            );
-
-
-          if (
-            cells.length < 3
-          ) {
-
-            return;
-
-          }
-
-
-          const bed =
-            cells[1]
-              .innerText
-              .trim();
-
-
-          const time =
-            cells[0]
-              .innerText
-              .trim();
-
-
-          const status =
-            cells[2]
-              .innerText
-              .trim();
-
-
-          const item =
-            document.createElement(
-              "label"
-            );
-
-
-          item.className =
-            "log-selection-item";
-
-
-          item.dataset.bed =
-            bed;
-
-
-          item.innerHTML = `
-
-            <input
-              type="checkbox"
-              class="log-checkbox"
-            >
-
-
-            <div
-              class="log-selection-info">
-
-              <span
-                class="log-selection-bed">
-
-                ${bed}
-
-              </span>
-
-
-              <span
-                class="log-selection-status">
-
-                ${time}
-                •
-                ${status}
-
-              </span>
-
-            </div>
-
-          `;
-
-
-          const checkbox =
-            item.querySelector(
-              ".log-checkbox"
-            );
-
-
-          /*
-             INDIVIDUAL CLEAR
-          */
-
-          checkbox.addEventListener(
-            "change",
-            function() {
-
-
-              if (
-                !this.checked
-              ) {
-
-                return;
-
-              }
-
-
-              const confirmed =
-                window.confirm(
-                  "Clear the activity log for " +
-                  bed +
-                  "?"
-                );
-
-
-              /*
-                 CANCEL
-              */
-
-              if (
-                !confirmed
-              ) {
-
-                this.checked =
-                  false;
-
-                return;
-
-              }
-
-
-              /*
-                 REMOVE VISIBLE LOG
-              */
-
-              row.remove();
-
-              item.remove();
-
-
-              /*
-                 CRITICAL FIX
-
-                 If the bed is still occupied,
-                 preserve its internal occupancy
-                 information but mark the visible
-                 log as cleared.
-              */
-
-              if (
-                bedStatus[bed] ===
-                "Occupied"
-              ) {
-
-
-                clearedActiveLogs[bed] =
-                  true;
-
-
-                if (
-                  activityRecords[bed]
-                ) {
-
-                  activityRecords[bed]
-                    .visible = false;
-
-                }
-
-              } else {
+                /*
+                 * Save ESI.
+                 */
+                bedESI[bed] = esi;
 
 
                 /*
-                   If already available,
-                   no active occupancy remains.
-                */
-
-                delete activityRecords[bed];
-
-                delete clearedActiveLogs[bed];
-
-              }
+                 * Close popup.
+                 */
+                popover.remove();
 
 
-              refreshClearLogModal();
+                /*
+                 * Re-render card so the
+                 * whole card gets the correct
+                 * ESI border color.
+                 */
+                renderBeds();
 
             }
-          );
-
-
-          list.appendChild(
-            item
-          );
-
-
-        }
-      );
-
-
-      document.getElementById(
-        "selectAllLogs"
-      ).checked = false;
-
-
-      modal.classList.add(
-        "show"
-      );
-
-    }
-
-
-    /* =====================================================
-       REFRESH CLEAR LOG MODAL
-    ===================================================== */
-
-    function refreshClearLogModal() {
-
-
-      const list =
-        document.getElementById(
-          "logSelectionList"
         );
 
 
-      const rows =
-        Array.from(
-          document.querySelectorAll(
-            "#activityLogBody tr:not(#emptyLogRow)"
-          )
-        );
+        options.appendChild(option);
 
+    });
 
-      /*
-         NO LOGS LEFT
-      */
 
-      if (
-        rows.length === 0
-      ) {
+    /* ---------------------------------------------
+       CLEAR ESI
+    --------------------------------------------- */
 
+    const clearButton =
+        document.createElement("button");
 
-        document.getElementById(
-          "activityLogBody"
-        ).innerHTML = `
+    clearButton.type =
+        "button";
 
-          <tr id="emptyLogRow">
+    clearButton.className =
+        "clear-esi";
 
-            <td
-              colspan="3"
-              class="empty-log">
+    clearButton.textContent =
+        "Clear ESI";
 
-              No bed activity recorded yet.
 
-            </td>
-
-          </tr>
-
-        `;
-
-
-        list.innerHTML = `
-
-          <div class="empty-log">
-
-            No bed activity logs to clear.
-
-          </div>
-
-        `;
-
-
-        document.getElementById(
-          "selectAllLogs"
-        ).checked = false;
-
-
-        return;
-
-      }
-
-
-      /*
-         Rebuild modal list.
-      */
-
-      list.innerHTML = "";
-
-
-      rows.forEach(
-        row => {
-
-
-          const cells =
-            row.querySelectorAll(
-              "td"
-            );
-
-
-          if (
-            cells.length < 3
-          ) {
-
-            return;
-
-          }
-
-
-          const bed =
-            cells[1]
-              .innerText
-              .trim();
-
-
-          const time =
-            cells[0]
-              .innerText
-              .trim();
-
-
-          const status =
-            cells[2]
-              .innerText
-              .trim();
-
-
-          const item =
-            document.createElement(
-              "label"
-            );
-
-
-          item.className =
-            "log-selection-item";
-
-
-          item.dataset.bed =
-            bed;
-
-
-          item.innerHTML = `
-
-            <input
-              type="checkbox"
-              class="log-checkbox"
-            >
-
-
-            <div
-              class="log-selection-info">
-
-              <span
-                class="log-selection-bed">
-
-                ${bed}
-
-              </span>
-
-
-              <span
-                class="log-selection-status">
-
-                ${time}
-                •
-                ${status}
-
-              </span>
-
-            </div>
-
-          `;
-
-
-          const checkbox =
-            item.querySelector(
-              ".log-checkbox"
-            );
-
-
-          checkbox.addEventListener(
-            "change",
-            function() {
-
-
-              if (
-                !this.checked
-              ) {
-
-                return;
-
-              }
-
-
-              const confirmed =
-                window.confirm(
-                  "Clear the activity log for " +
-                  bed +
-                  "?"
-                );
-
-
-              if (
-                !confirmed
-              ) {
-
-                this.checked =
-                  false;
-
-                return;
-
-              }
-
-
-              row.remove();
-
-              item.remove();
-
-
-              if (
-                bedStatus[bed] ===
-                "Occupied"
-              ) {
-
-
-                clearedActiveLogs[bed] =
-                  true;
-
-
-                if (
-                  activityRecords[bed]
-                ) {
-
-                  activityRecords[bed]
-                    .visible = false;
-
-                }
-
-              } else {
-
-
-                delete activityRecords[bed];
-
-                delete clearedActiveLogs[bed];
-
-              }
-
-
-              refreshClearLogModal();
-
-            }
-          );
-
-
-          list.appendChild(
-            item
-          );
-
-
-        }
-      );
-
-
-      document.getElementById(
-        "selectAllLogs"
-      ).checked = false;
-
-    }
-
-
-    /* =====================================================
-       SELECT ALL AND CLEAR
-    ===================================================== */
-
-    function selectAllAndClear() {
-
-
-      const selectAll =
-        document.getElementById(
-          "selectAllLogs"
-        );
-
-
-      /*
-         Checkbox was unchecked.
-      */
-
-      if (
-        !selectAll.checked
-      ) {
-
-        return;
-
-      }
-
-
-      const rows =
-        Array.from(
-          document.querySelectorAll(
-            "#activityLogBody tr:not(#emptyLogRow)"
-          )
-        );
-
-
-      if (
-        rows.length === 0
-      ) {
-
-        selectAll.checked =
-          false;
-
-        return;
-
-      }
-
-
-      const confirmed =
-        window.confirm(
-          "Are you sure you want to clear all activity logs?"
-        );
-
-
-      /*
-         CANCEL
-      */
-
-      if (
-        !confirmed
-      ) {
-
-        selectAll.checked =
-          false;
-
-        return;
-
-      }
-
-
-      /*
-         IMPORTANT:
-
-         Clear the DISPLAYED logs only.
-
-         Bed status does NOT change.
-      */
-
-      rows.forEach(
-        row => {
-
-
-          const cells =
-            row.querySelectorAll(
-              "td"
-            );
-
-
-          if (
-            cells.length < 3
-          ) {
-
-            return;
-
-          }
-
-
-          const bed =
-            cells[1]
-              .innerText
-              .trim();
-
-
-          /*
-             If still occupied,
-             preserve internal tracking
-             but mark the visible log cleared.
-          */
-
-          if (
-            bedStatus[bed] ===
-            "Occupied"
-          ) {
-
-
-            clearedActiveLogs[bed] =
-              true;
-
-
-            if (
-              activityRecords[bed]
-            ) {
-
-              activityRecords[bed]
-                .visible = false;
-
-            }
-
-          } else {
-
-
-            /*
-               Completed activity.
-            */
-
-            delete activityRecords[bed];
-
-            delete clearedActiveLogs[bed];
-
-          }
-
-        }
-      );
-
-
-      /*
-         Clear visible activity table.
-      */
-
-      document.getElementById(
-        "activityLogBody"
-      ).innerHTML = `
-
-        <tr id="emptyLogRow">
-
-          <td
-            colspan="3"
-            class="empty-log">
-
-            No bed activity recorded yet.
-
-          </td>
-
-        </tr>
-
-      `;
-
-
-      /*
-         Clear modal.
-      */
-
-      document.getElementById(
-        "logSelectionList"
-      ).innerHTML = `
-
-        <div class="empty-log">
-
-          No bed activity logs to clear.
-
-        </div>
-
-      `;
-
-
-      selectAll.checked =
-        false;
-
-    }
-
-
-    /* =====================================================
-       CLOSE CLEAR LOGS MODAL
-    ===================================================== */
-
-    function closeClearLogs() {
-
-      document
-        .getElementById(
-          "clearLogsModal"
-        )
-        .classList.remove(
-          "show"
-        );
-
-    }
-
-
-    /* =====================================================
-       CLOSE MODAL WHEN CLICKING OUTSIDE
-    ===================================================== */
-
-    document
-      .getElementById(
-        "clearLogsModal"
-      )
-      .addEventListener(
+    clearButton.addEventListener(
         "click",
         function(event) {
 
+            event.stopPropagation();
 
-          if (
-            event.target === this
-          ) {
+            bedESI[bed] = "";
 
-            closeClearLogs();
+            popover.remove();
 
-          }
+            renderBeds();
 
         }
-      );
-
-
-    /* =====================================================
-       SEARCH LISTENER
-    ===================================================== */
-
-    document
-      .getElementById(
-        "searchInput"
-      )
-      .addEventListener(
-        "input",
-        searchBeds
-      );
-
-
-    /* =====================================================
-       INITIALIZE SYSTEM
-    ===================================================== */
-
-    renderBeds();
-
-    updateDateTime();
-
-
-    setInterval(
-      updateDateTime,
-      1000
     );
 
 
-  </script>
+    popover.appendChild(title);
+    popover.appendChild(options);
+    popover.appendChild(clearButton);
+
+    card.appendChild(popover);
+
+
+    /*
+     * Prevent clicking inside the popup
+     * from triggering the bed card.
+     */
+    popover.addEventListener(
+        "click",
+        function(event) {
+            event.stopPropagation();
+        }
+    );
+
+}
+
+
+/* =========================================================
+   TOGGLE BED
+========================================================= */
+
+function toggleBed(bed) {
+
+    const currentStatus =
+        bedStatus[bed];
+
+
+    /*
+     * AVAILABLE → OCCUPIED
+     */
+    if (currentStatus === "Available") {
+
+        bedStatus[bed] =
+            "Occupied";
+
+
+        /*
+         * No ESI is selected yet.
+         * The card click will immediately
+         * open the ESI selector.
+         */
+        bedESI[bed] = "";
+
+
+        createOccupiedActivity(
+            bed
+        );
+
+    }
+
+
+    /*
+     * OCCUPIED → AVAILABLE
+     */
+    else {
+
+        bedStatus[bed] =
+            "Available";
+
+
+        /*
+         * Once available,
+         * remove ESI classification.
+         */
+        bedESI[bed] = "";
+
+
+        completeOccupiedActivity(
+            bed
+        );
+
+    }
+
+
+    renderBeds();
+
+}
+
+
+/* =========================================================
+   CREATE OCCUPIED ACTIVITY
+========================================================= */
+
+function createOccupiedActivity(
+    bed
+) {
+
+    const time =
+        formatActivityTime(
+            new Date()
+        );
+
+
+    activityRecords[bed] = {
+        time: time,
+        bed: bed,
+        status: "Occupied",
+        esi: ""
+    };
+
+
+    /*
+     * A new activity has been created.
+     * It is not considered cleared.
+     */
+    clearedActiveLogs = false;
+
+
+    renderActivityLog();
+
+}
+
+
+/* =========================================================
+   COMPLETE OCCUPIED ACTIVITY
+========================================================= */
+
+function completeOccupiedActivity(
+    bed
+) {
+
+    /*
+     * If the activity log was cleared while
+     * this bed was occupied, do not create
+     * a fake historical activity record.
+     */
+    if (
+        !activityRecords[bed]
+    ) {
+
+        renderActivityLog();
+
+        return;
+
+    }
+
+
+    /*
+     * Update the same bed record.
+     */
+    activityRecords[bed].status =
+        "Available";
+
+    activityRecords[bed].esi =
+        bedESI[bed] || "";
+
+
+    renderActivityLog();
+
+}
+
+
+/* =========================================================
+   UPDATE ESI IN ACTIVITY RECORD
+========================================================= */
+
+function updateActivityESI(
+    bed,
+    esi
+) {
+
+    if (
+        activityRecords[bed]
+    ) {
+
+        activityRecords[bed].esi =
+            esi || "";
+
+    }
+
+}
+
+
+/* =========================================================
+   FORMAT TIME
+========================================================= */
+
+function formatActivityTime(
+    date
+) {
+
+    return date.toLocaleString(
+        undefined,
+        {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        }
+    );
+
+}
+
+
+/* =========================================================
+   RENDER ACTIVITY LOG
+========================================================= */
+
+function renderActivityLog() {
+
+    activityTableBody.innerHTML = "";
+
+
+    const records =
+        Object.values(
+            activityRecords
+        );
+
+
+    /*
+     * Show newest first.
+     */
+    records.reverse();
+
+
+    if (
+        records.length === 0
+    ) {
+
+        const row =
+            document.createElement("tr");
+
+
+        row.innerHTML = `
+            <td
+                colspan="4"
+                class="activity-empty"
+            >
+                No activity records.
+            </td>
+        `;
+
+
+        activityTableBody.appendChild(
+            row
+        );
+
+
+        return;
+
+    }
+
+
+    records.forEach(function(record) {
+
+        /*
+         * Keep ESI synchronized with the
+         * current bed selection.
+         */
+        if (
+            bedStatus[record.bed] ===
+            "Occupied"
+        ) {
+
+            record.esi =
+                bedESI[record.bed] || "";
+
+        }
+
+
+        const row =
+            document.createElement("tr");
+
+
+        const statusClass =
+            record.status === "Occupied"
+                ? "log-occupied"
+                : "log-available";
+
+
+        row.innerHTML = `
+
+            <td>
+                ${record.time}
+            </td>
+
+            <td>
+                <strong>
+                    ${record.bed}
+                </strong>
+            </td>
+
+            <td
+                class="${statusClass}"
+            >
+                ${record.status}
+            </td>
+
+            <td>
+                ${
+                    record.esi
+                        ? record.esi
+                        : "—"
+                }
+            </td>
+
+        `;
+
+
+        activityTableBody.appendChild(
+            row
+        );
+
+    });
+
+}
+
+
+/* =========================================================
+   UPDATE SUMMARY
+========================================================= */
+
+function updateSummary() {
+
+    const total =
+        beds.length;
+
+
+    let available =
+        0;
+
+    let occupied =
+        0;
+
+
+    beds.forEach(function(item) {
+
+        if (
+            bedStatus[item.full] ===
+            "Available"
+        ) {
+
+            available++;
+
+        } else {
+
+            occupied++;
+
+        }
+
+    });
+
+
+    const rate =
+        total === 0
+            ? 0
+            : Math.round(
+                (occupied / total) * 100
+            );
+
+
+    totalCount.textContent =
+        total;
+
+    availableCount.textContent =
+        available;
+
+    occupiedCount.textContent =
+        occupied;
+
+    occupancyRate.textContent =
+        rate + "%";
+
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+searchInput.addEventListener(
+    "input",
+    function() {
+
+        renderBeds();
+
+    }
+);
+
+
+/* =========================================================
+   CLEAR ACTIVITY LOG
+========================================================= */
+
+clearLogButton.addEventListener(
+    "click",
+    function() {
+
+        clearLogModal.classList.add(
+            "show"
+        );
+
+    }
+);
+
+
+/* =========================================================
+   CANCEL CLEAR
+========================================================= */
+
+cancelClearLog.addEventListener(
+    "click",
+    function() {
+
+        clearLogModal.classList.remove(
+            "show"
+        );
+
+    }
+);
+
+
+/* =========================================================
+   CONFIRM CLEAR
+========================================================= */
+
+confirmClearLog.addEventListener(
+    "click",
+    function() {
+
+        /*
+         * Clear the displayed activity records.
+         */
+        Object.keys(
+            activityRecords
+        ).forEach(function(key) {
+
+            delete activityRecords[key];
+
+        });
+
+
+        clearedActiveLogs = true;
+
+
+        clearLogModal.classList.remove(
+            "show"
+        );
+
+
+        renderActivityLog();
+
+    }
+);
+
+
+/* =========================================================
+   CLOSE MODAL WHEN CLICKING OUTSIDE
+========================================================= */
+
+clearLogModal.addEventListener(
+    "click",
+    function(event) {
+
+        if (
+            event.target ===
+            clearLogModal
+        ) {
+
+            clearLogModal.classList.remove(
+                "show"
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   CLOSE ESI POPOVERS WHEN CLICKING OUTSIDE
+========================================================= */
+
+document.addEventListener(
+    "click",
+    function(event) {
+
+        /*
+         * If the click happened inside a bed card,
+         * the card's own listener handles it.
+         */
+        if (
+            event.target.closest(".bed-card")
+        ) {
+
+            return;
+
+        }
+
+
+        document
+            .querySelectorAll(
+                ".esi-popover"
+            )
+            .forEach(function(popover) {
+
+                popover.remove();
+
+            });
+
+    }
+);
+
+
+/* =========================================================
+   INITIAL RENDER
+========================================================= */
+
+renderBeds();
+renderActivityLog();
+updateSummary();
+
+
+/* =========================================================
+   KEEP ACTIVITY ESI SYNCHRONIZED
+========================================================= */
+
+setInterval(
+    function() {
+
+        let changed = false;
+
+
+        Object.keys(
+            activityRecords
+        ).forEach(function(bed) {
+
+            if (
+                bedStatus[bed] ===
+                "Occupied"
+            ) {
+
+                const currentESI =
+                    bedESI[bed] || "";
+
+
+                if (
+                    activityRecords[bed].esi !==
+                    currentESI
+                ) {
+
+                    activityRecords[bed].esi =
+                        currentESI;
+
+                    changed = true;
+
+                }
+
+            }
+
+        });
+
+
+        if (changed) {
+
+            renderActivityLog();
+
+        }
+
+    },
+    500
+);
+
+</script>
 
 </body>
 </html>
