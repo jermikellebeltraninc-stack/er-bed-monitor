@@ -8,6 +8,7 @@
 <title>ER Bed Monitoring System</title>
 
 <style>
+
 /* =========================================================
    GLOBAL
 ========================================================= */
@@ -65,7 +66,7 @@ button {
 }
 
 /* =========================================================
-   MAIN
+   MAIN CONTAINER
 ========================================================= */
 
 .container {
@@ -74,7 +75,7 @@ button {
 }
 
 /* =========================================================
-   SUMMARY
+   OVERALL STATISTICS
 ========================================================= */
 
 .summary-grid {
@@ -119,7 +120,73 @@ button {
 }
 
 /* =========================================================
-   SEARCH / CONTROLS
+   DEPARTMENT STATISTICS
+========================================================= */
+
+.statistics-panel {
+    background: white;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    border: 1px solid #e5e7eb;
+}
+
+.statistics-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    color: #111827;
+}
+
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.department-stat {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 12px;
+    background: #fafafa;
+}
+
+.department-stat-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+.department-stat-values {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.stat-available {
+    color: #15803d;
+    font-weight: 800;
+}
+
+.stat-occupied {
+    color: #b91c1c;
+    font-weight: 800;
+}
+
+.stat-total {
+    color: #0b3d91;
+    font-weight: 800;
+}
+
+.stat-separator {
+    color: #9ca3af;
+}
+
+/* =========================================================
+   SEARCH
 ========================================================= */
 
 .control-panel {
@@ -129,10 +196,6 @@ button {
     box-shadow: 0 2px 10px rgba(0,0,0,0.07);
     border: 1px solid #e5e7eb;
     margin-bottom: 24px;
-}
-
-.search-wrapper {
-    position: relative;
 }
 
 .search-input {
@@ -150,7 +213,46 @@ button {
 }
 
 /* =========================================================
-   DEPARTMENT
+   LEGEND
+========================================================= */
+
+.legend {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.legend-title {
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.legend-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+}
+
+/* =========================================================
+   DEPARTMENT SECTION
 ========================================================= */
 
 .department {
@@ -192,16 +294,18 @@ button {
 
 /* =========================================================
    BED CARD
-   WHOLE CARD IS CLICKABLE FOR ESI
 ========================================================= */
 
 .bed-card {
     position: relative;
     min-height: 120px;
+
     border-radius: 15px;
     padding: 16px;
+
     background: white;
     border: 3px solid #16a34a;
+
     box-shadow: 0 3px 10px rgba(0,0,0,0.08);
 
     display: flex;
@@ -211,18 +315,19 @@ button {
     transition:
         transform 0.15s ease,
         box-shadow 0.15s ease,
-        border-color 0.15s ease;
+        border-color 0.15s ease,
+        background 0.15s ease;
 
     user-select: none;
 }
 
 .bed-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    box-shadow: 0 7px 18px rgba(0,0,0,0.13);
 }
 
 .bed-card:active {
-    transform: scale(0.98);
+    transform: scale(0.985);
 }
 
 .bed-card.available {
@@ -241,27 +346,27 @@ button {
 
 .bed-card.esi-1 {
     border-color: #7f1d1d;
-    box-shadow: 0 0 0 2px rgba(127,29,29,0.08);
+    box-shadow: 0 0 0 2px rgba(127,29,29,0.10);
 }
 
 .bed-card.esi-2 {
     border-color: #dc2626;
-    box-shadow: 0 0 0 2px rgba(220,38,38,0.08);
+    box-shadow: 0 0 0 2px rgba(220,38,38,0.10);
 }
 
 .bed-card.esi-3 {
     border-color: #f97316;
-    box-shadow: 0 0 0 2px rgba(249,115,22,0.08);
+    box-shadow: 0 0 0 2px rgba(249,115,22,0.10);
 }
 
 .bed-card.esi-4 {
     border-color: #16a34a;
-    box-shadow: 0 0 0 2px rgba(22,163,74,0.08);
+    box-shadow: 0 0 0 2px rgba(22,163,74,0.10);
 }
 
 .bed-card.esi-5 {
     border-color: #2563eb;
-    box-shadow: 0 0 0 2px rgba(37,99,235,0.08);
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.10);
 }
 
 /* =========================================================
@@ -270,7 +375,7 @@ button {
 
 .bed-name-row {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
 }
@@ -288,31 +393,22 @@ button {
 }
 
 /* =========================================================
-   STATUS BADGE
-   THIS REMAINS THE AVAILABLE/OCCUPIED CONTROL
+   STATUS TEXT
 ========================================================= */
 
-.status-badge {
-    border: none;
-    border-radius: 20px;
-    padding: 7px 10px;
+.bed-status {
+    margin-top: 13px;
     font-size: 10px;
-    font-weight: 800;
-    color: white;
-    min-width: 78px;
-    transition: 0.15s;
+    font-weight: 900;
+    letter-spacing: 0.5px;
 }
 
-.status-badge:hover {
-    filter: brightness(0.92);
+.bed-status.available {
+    color: #15803d;
 }
 
-.status-badge.available {
-    background: #16a34a;
-}
-
-.status-badge.occupied {
-    background: #dc2626;
+.bed-status.occupied {
+    color: #b91c1c;
 }
 
 /* =========================================================
@@ -320,7 +416,7 @@ button {
 ========================================================= */
 
 .esi-label {
-    margin-top: 10px;
+    margin-top: 5px;
     font-size: 11px;
     font-weight: 800;
 }
@@ -350,69 +446,90 @@ button {
 }
 
 /* =========================================================
-   ESI POPOVER
+   ESI POPUP
 ========================================================= */
 
 .esi-popover {
     position: absolute;
-    z-index: 100;
-    top: calc(100% + 8px);
+
+    z-index: 500;
+
     left: 50%;
+    bottom: -68px;
+
     transform: translateX(-50%);
 
-    width: 175px;
+    width: 190px;
+
     padding: 10px;
 
     background: white;
+
     border: 1px solid #d1d5db;
     border-radius: 12px;
 
-    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+    box-shadow:
+        0 10px 28px rgba(0,0,0,0.20);
 
-    animation: popIn 0.12s ease-out;
+    animation: popIn 0.13s ease-out;
 }
 
 @keyframes popIn {
+
     from {
         opacity: 0;
-        transform: translateX(-50%) translateY(-4px) scale(0.97);
+        transform:
+            translateX(-50%)
+            translateY(-5px)
+            scale(0.97);
     }
 
     to {
         opacity: 1;
-        transform: translateX(-50%) translateY(0) scale(1);
+        transform:
+            translateX(-50%)
+            translateY(0)
+            scale(1);
     }
+
 }
 
 .esi-popover-title {
     text-align: center;
+
     font-size: 11px;
+
     font-weight: 800;
+
     color: #374151;
-    margin-bottom: 8px;
+
+    margin-bottom: 9px;
 }
 
 .esi-options {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 5px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
 }
 
 .esi-option {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
+
     border-radius: 50%;
+
     border: 2px solid transparent;
 
     color: white;
+
     font-size: 9px;
+
     font-weight: 900;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    margin: auto;
     transition: 0.15s;
 }
 
@@ -422,10 +539,15 @@ button {
 
 .esi-option.selected {
     border-color: #111827;
-    box-shadow: 0 0 0 2px white, 0 0 0 4px #111827;
+
+    box-shadow:
+        0 0 0 2px white,
+        0 0 0 4px #111827;
 }
 
-/* ESI colors */
+/* =========================================================
+   ESI COLORS
+========================================================= */
 
 .esi-option.esi-1 {
     background: #7f1d1d;
@@ -447,22 +569,46 @@ button {
     background: #2563eb;
 }
 
-.clear-esi {
-    width: 100%;
+/* =========================================================
+   POPUP ACTIONS
+========================================================= */
+
+.esi-actions {
+    display: flex;
+    gap: 6px;
+
     margin-top: 9px;
-    padding: 6px;
-
-    background: #f3f4f6;
-    border: 1px solid #d1d5db;
-    border-radius: 7px;
-
-    color: #374151;
-    font-size: 10px;
-    font-weight: 700;
 }
 
-.clear-esi:hover {
+.esi-action {
+    flex: 1;
+
+    padding: 6px 5px;
+
+    border-radius: 7px;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    border: 1px solid #d1d5db;
+
+    background: #f3f4f6;
+
+    color: #374151;
+}
+
+.esi-action:hover {
     background: #e5e7eb;
+}
+
+.esi-action.available-action {
+    background: #ecfdf5;
+    color: #15803d;
+    border-color: #bbf7d0;
+}
+
+.esi-action.available-action:hover {
+    background: #d1fae5;
 }
 
 /* =========================================================
@@ -535,10 +681,6 @@ button {
     padding: 25px;
 }
 
-/* =========================================================
-   LOG STATUS
-========================================================= */
-
 .log-occupied {
     color: #dc2626;
     font-weight: 800;
@@ -550,16 +692,19 @@ button {
 }
 
 /* =========================================================
-   MODAL
+   CLEAR LOG MODAL
 ========================================================= */
 
 .modal-overlay {
     position: fixed;
     inset: 0;
+
     background: rgba(0,0,0,0.45);
+
     z-index: 999;
 
     display: none;
+
     align-items: center;
     justify-content: center;
 
@@ -572,10 +717,15 @@ button {
 
 .modal {
     width: min(420px, 100%);
+
     background: white;
+
     border-radius: 14px;
+
     padding: 22px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,0.25);
 }
 
 .modal h3 {
@@ -584,22 +734,31 @@ button {
 
 .modal p {
     color: #6b7280;
+
     font-size: 13px;
+
     line-height: 1.5;
 }
 
 .modal-actions {
     display: flex;
+
     justify-content: flex-end;
+
     gap: 8px;
+
     margin-top: 18px;
 }
 
 .modal-btn {
     border: none;
+
     border-radius: 8px;
+
     padding: 9px 14px;
+
     font-size: 12px;
+
     font-weight: 700;
 }
 
@@ -614,58 +773,30 @@ button {
 }
 
 /* =========================================================
-   LEGEND
-========================================================= */
-
-.legend {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 24px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-}
-
-.legend-title {
-    font-size: 12px;
-    font-weight: 800;
-    margin-bottom: 10px;
-}
-
-.legend-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.legend-dot {
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-}
-
-/* =========================================================
    FOOTER
 ========================================================= */
 
 .footer {
     text-align: center;
+
     color: #9ca3af;
+
     font-size: 11px;
+
     padding: 25px 10px;
 }
 
 /* =========================================================
    RESPONSIVE
 ========================================================= */
+
+@media (max-width: 1000px) {
+
+    .statistics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
 
 @media (max-width: 900px) {
 
@@ -676,6 +807,7 @@ button {
     .bed-grid {
         grid-template-columns: repeat(3, 1fr);
     }
+
 }
 
 @media (max-width: 600px) {
@@ -706,6 +838,10 @@ button {
         font-size: 24px;
     }
 
+    .statistics-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
     .bed-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
@@ -720,15 +856,10 @@ button {
         font-size: 19px;
     }
 
-    .status-badge {
-        min-width: 68px;
-        padding: 6px 7px;
-        font-size: 9px;
+    .esi-popover {
+        width: 180px;
     }
 
-    .esi-popover {
-        width: 165px;
-    }
 }
 
 @media (max-width: 380px) {
@@ -744,51 +875,126 @@ button {
     .bed-short-name {
         font-size: 17px;
     }
+
 }
+
 </style>
 </head>
 
+
 <body>
+
 
 <!-- =======================================================
      HEADER
 ======================================================= -->
 
 <header class="header">
+
     <div class="header-inner">
-        <h1>ER Bed Monitoring System</h1>
-        <p>Emergency Department Bed Availability Monitoring</p>
+
+        <h1>
+            ER Bed Monitoring System
+        </h1>
+
+        <p>
+            Emergency Department Bed Availability Monitoring
+        </p>
+
     </div>
+
 </header>
 
 
 <main class="container">
 
+
 <!-- =======================================================
-     SUMMARY
+     OVERALL SUMMARY
 ======================================================= -->
 
 <section class="summary-grid">
 
     <div class="summary-card">
-        <div class="summary-label">Total Beds / Rooms</div>
-        <div class="summary-number total" id="totalCount">23</div>
+
+        <div class="summary-label">
+            Total Beds / Rooms
+        </div>
+
+        <div
+            class="summary-number total"
+            id="totalCount"
+        >
+            23
+        </div>
+
     </div>
 
-    <div class="summary-card">
-        <div class="summary-label">Available</div>
-        <div class="summary-number available" id="availableCount">23</div>
-    </div>
 
     <div class="summary-card">
-        <div class="summary-label">Occupied</div>
-        <div class="summary-number occupied" id="occupiedCount">0</div>
+
+        <div class="summary-label">
+            Available
+        </div>
+
+        <div
+            class="summary-number available"
+            id="availableCount"
+        >
+            23
+        </div>
+
     </div>
 
+
     <div class="summary-card">
-        <div class="summary-label">Occupancy Rate</div>
-        <div class="summary-number total" id="occupancyRate">0%</div>
+
+        <div class="summary-label">
+            Occupied
+        </div>
+
+        <div
+            class="summary-number occupied"
+            id="occupiedCount"
+        >
+            0
+        </div>
+
     </div>
+
+
+    <div class="summary-card">
+
+        <div class="summary-label">
+            Occupancy Rate
+        </div>
+
+        <div
+            class="summary-number total"
+            id="occupancyRate"
+        >
+            0%
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =======================================================
+     DEPARTMENT STATISTICS
+======================================================= -->
+
+<section class="statistics-panel">
+
+    <div class="statistics-title">
+        Department Availability Summary
+    </div>
+
+    <div
+        class="statistics-grid"
+        id="statisticsGrid"
+    ></div>
 
 </section>
 
@@ -799,15 +1005,13 @@ button {
 
 <section class="control-panel">
 
-    <div class="search-wrapper">
-        <input
-            type="text"
-            id="searchInput"
-            class="search-input"
-            placeholder="Search bed or room..."
-            autocomplete="off"
-        >
-    </div>
+    <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search bed or room..."
+        autocomplete="off"
+    >
 
 </section>
 
@@ -825,27 +1029,42 @@ button {
     <div class="legend-items">
 
         <div class="legend-item">
-            <span class="legend-dot" style="background:#7f1d1d;"></span>
+            <span
+                class="legend-dot"
+                style="background:#7f1d1d;"
+            ></span>
             ESI 1
         </div>
 
         <div class="legend-item">
-            <span class="legend-dot" style="background:#dc2626;"></span>
+            <span
+                class="legend-dot"
+                style="background:#dc2626;"
+            ></span>
             ESI 2
         </div>
 
         <div class="legend-item">
-            <span class="legend-dot" style="background:#f97316;"></span>
+            <span
+                class="legend-dot"
+                style="background:#f97316;"
+            ></span>
             ESI 3
         </div>
 
         <div class="legend-item">
-            <span class="legend-dot" style="background:#16a34a;"></span>
+            <span
+                class="legend-dot"
+                style="background:#16a34a;"
+            ></span>
             ESI 4
         </div>
 
         <div class="legend-item">
-            <span class="legend-dot" style="background:#2563eb;"></span>
+            <span
+                class="legend-dot"
+                style="background:#2563eb;"
+            ></span>
             ESI 5
         </div>
 
@@ -889,22 +1108,37 @@ button {
         <table class="activity-table">
 
             <thead>
+
                 <tr>
-                    <th>Time</th>
-                    <th>Bed / Room</th>
-                    <th>Status</th>
-                    <th>ESI</th>
+
+                    <th>
+                        Time
+                    </th>
+
+                    <th>
+                        Bed / Room
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        ESI
+                    </th>
+
                 </tr>
+
             </thead>
 
-            <tbody id="activityTableBody">
-            </tbody>
+            <tbody id="activityTableBody"></tbody>
 
         </table>
 
     </div>
 
 </section>
+
 
 </main>
 
@@ -920,12 +1154,14 @@ button {
 
     <div class="modal">
 
-        <h3>Clear Activity Logs?</h3>
+        <h3>
+            Clear Activity Logs?
+        </h3>
 
         <p>
-            This will clear the currently displayed activity records.
-            Occupied beds will remain occupied and their current status
-            will not be changed.
+            This will clear the currently displayed
+            activity records. Bed status will not be
+            changed.
         </p>
 
         <div class="modal-actions">
@@ -953,12 +1189,10 @@ button {
 </div>
 
 
-<!-- =======================================================
-     FOOTER
-======================================================= -->
-
 <footer class="footer">
+
     ER Bed Monitoring System
+
 </footer>
 
 
@@ -970,129 +1204,151 @@ button {
 
 const beds = [
 
-    /* Medicine */
+    /* MEDICINE */
     {
         department: "Medicine",
         short: "M1",
         full: "Medicine 1"
     },
+
     {
         department: "Medicine",
         short: "M2",
         full: "Medicine 2"
     },
+
     {
         department: "Medicine",
         short: "M3",
         full: "Medicine 3"
     },
+
     {
         department: "Medicine",
         short: "M4",
         full: "Medicine 4"
     },
+
     {
         department: "Medicine",
         short: "M5",
         full: "Medicine 5"
     },
+
     {
         department: "Medicine",
         short: "M6",
         full: "Medicine 6"
     },
+
     {
         department: "Medicine",
         short: "M7",
         full: "Medicine 7"
     },
+
     {
         department: "Medicine",
         short: "M8",
         full: "Medicine 8"
     },
+
     {
         department: "Medicine",
         short: "M9",
         full: "Medicine 9"
     },
 
-    /* Surgery */
+
+    /* SURGERY */
     {
         department: "Surgery",
         short: "S1",
         full: "Surgery 1"
     },
+
     {
         department: "Surgery",
         short: "S2",
         full: "Surgery 2"
     },
+
     {
         department: "Surgery",
         short: "S3",
         full: "Surgery 3"
     },
+
     {
         department: "Surgery",
         short: "S4",
         full: "Surgery 4"
     },
 
-    /* Pediatric */
+
+    /* PEDIATRIC */
     {
         department: "Pediatric",
         short: "P1",
         full: "Pediatric 1"
     },
+
     {
         department: "Pediatric",
         short: "P2",
         full: "Pediatric 2"
     },
+
     {
         department: "Pediatric",
         short: "P3",
         full: "Pediatric 3"
     },
+
     {
         department: "Pediatric",
         short: "P4",
         full: "Pediatric 4"
     },
 
-    /* Isolation */
+
+    /* ISOLATION */
     {
         department: "Isolation",
         short: "I1",
         full: "Isolation 1"
     },
 
-    /* Observation */
+
+    /* OBSERVATION */
     {
         department: "Observation",
         short: "O1",
         full: "Observation 1"
     },
+
     {
         department: "Observation",
         short: "O2",
         full: "Observation 2"
     },
+
     {
         department: "Observation",
         short: "O3",
         full: "Observation 3"
     },
 
-    /* Minor OR */
+
+    /* MINOR OR */
     {
         department: "Minor OR",
         short: "OR1",
         full: "Minor OR 1"
     },
 
-    /* Decontamination */
+
+    /* DECONTAMINATION */
     {
         department: "Decontamination",
         short: "D1",
@@ -1109,23 +1365,23 @@ const beds = [
 const bedStatus = {};
 const bedESI = {};
 const activityRecords = {};
-let clearedActiveLogs = false;
 
 
 /* =========================================================
-   INITIALIZE BEDS
+   INITIALIZE
 ========================================================= */
 
 beds.forEach(function(item) {
 
     bedStatus[item.full] = "Available";
+
     bedESI[item.full] = "";
 
 });
 
 
 /* =========================================================
-   DOM REFERENCES
+   DOM
 ========================================================= */
 
 const bedContainer =
@@ -1135,31 +1391,54 @@ const searchInput =
     document.getElementById("searchInput");
 
 const activityTableBody =
-    document.getElementById("activityTableBody");
+    document.getElementById(
+        "activityTableBody"
+    );
 
 const totalCount =
-    document.getElementById("totalCount");
+    document.getElementById(
+        "totalCount"
+    );
 
 const availableCount =
-    document.getElementById("availableCount");
+    document.getElementById(
+        "availableCount"
+    );
 
 const occupiedCount =
-    document.getElementById("occupiedCount");
+    document.getElementById(
+        "occupiedCount"
+    );
 
 const occupancyRate =
-    document.getElementById("occupancyRate");
+    document.getElementById(
+        "occupancyRate"
+    );
+
+const statisticsGrid =
+    document.getElementById(
+        "statisticsGrid"
+    );
 
 const clearLogButton =
-    document.getElementById("clearLogButton");
+    document.getElementById(
+        "clearLogButton"
+    );
 
 const clearLogModal =
-    document.getElementById("clearLogModal");
+    document.getElementById(
+        "clearLogModal"
+    );
 
 const cancelClearLog =
-    document.getElementById("cancelClearLog");
+    document.getElementById(
+        "cancelClearLog"
+    );
 
 const confirmClearLog =
-    document.getElementById("confirmClearLog");
+    document.getElementById(
+        "confirmClearLog"
+    );
 
 
 /* =========================================================
@@ -1168,27 +1447,148 @@ const confirmClearLog =
 
 function getESIClass(esi) {
 
-    if (esi === "ESI 1") {
-        return "esi-1";
+    switch (esi) {
+
+        case "ESI 1":
+            return "esi-1";
+
+        case "ESI 2":
+            return "esi-2";
+
+        case "ESI 3":
+            return "esi-3";
+
+        case "ESI 4":
+            return "esi-4";
+
+        case "ESI 5":
+            return "esi-5";
+
+        default:
+            return "";
+
     }
 
-    if (esi === "ESI 2") {
-        return "esi-2";
-    }
+}
 
-    if (esi === "ESI 3") {
-        return "esi-3";
-    }
 
-    if (esi === "ESI 4") {
-        return "esi-4";
-    }
+/* =========================================================
+   RENDER DEPARTMENT STATISTICS
+========================================================= */
 
-    if (esi === "ESI 5") {
-        return "esi-5";
-    }
+function renderStatistics() {
 
-    return "";
+    statisticsGrid.innerHTML = "";
+
+
+    const departments = [];
+
+
+    beds.forEach(function(item) {
+
+        if (
+            !departments.includes(
+                item.department
+            )
+        ) {
+
+            departments.push(
+                item.department
+            );
+
+        }
+
+    });
+
+
+    departments.forEach(function(department) {
+
+        const departmentBeds =
+            beds.filter(function(item) {
+
+                return (
+                    item.department ===
+                    department
+                );
+
+            });
+
+
+        let available = 0;
+        let occupied = 0;
+
+
+        departmentBeds.forEach(
+            function(item) {
+
+                if (
+                    bedStatus[item.full] ===
+                    "Available"
+                ) {
+
+                    available++;
+
+                } else {
+
+                    occupied++;
+
+                }
+
+            }
+        );
+
+
+        const total =
+            departmentBeds.length;
+
+
+        const card =
+            document.createElement(
+                "div"
+            );
+
+        card.className =
+            "department-stat";
+
+
+        card.innerHTML = `
+
+            <div class="department-stat-name">
+                ${department}
+            </div>
+
+            <div class="department-stat-values">
+
+                <span class="stat-available">
+                    ${available} Available
+                </span>
+
+                <span class="stat-separator">
+                    |
+                </span>
+
+                <span class="stat-occupied">
+                    ${occupied} Occupied
+                </span>
+
+                <span class="stat-separator">
+                    |
+                </span>
+
+                <span class="stat-total">
+                    ${total} Total
+                </span>
+
+            </div>
+
+        `;
+
+
+        statisticsGrid.appendChild(
+            card
+        );
+
+    });
 
 }
 
@@ -1200,28 +1600,55 @@ function getESIClass(esi) {
 function renderBeds() {
 
     const searchTerm =
-        searchInput.value.trim().toLowerCase();
+        searchInput.value
+            .trim()
+            .toLowerCase();
+
 
     bedContainer.innerHTML = "";
 
 
-    const filteredBeds = beds.filter(function(item) {
+    const filteredBeds =
+        beds.filter(function(item) {
 
-        return (
-            item.short.toLowerCase().includes(searchTerm) ||
-            item.full.toLowerCase().includes(searchTerm) ||
-            item.department.toLowerCase().includes(searchTerm)
-        );
+            return (
 
-    });
+                item.short
+                    .toLowerCase()
+                    .includes(searchTerm)
+
+                ||
+
+                item.full
+                    .toLowerCase()
+                    .includes(searchTerm)
+
+                ||
+
+                item.department
+                    .toLowerCase()
+                    .includes(searchTerm)
+
+            );
+
+        });
 
 
     const departments = [];
 
+
     filteredBeds.forEach(function(item) {
 
-        if (!departments.includes(item.department)) {
-            departments.push(item.department);
+        if (
+            !departments.includes(
+                item.department
+            )
+        ) {
+
+            departments.push(
+                item.department
+            );
+
         }
 
     });
@@ -1230,27 +1657,40 @@ function renderBeds() {
     departments.forEach(function(department) {
 
         const departmentBeds =
-            filteredBeds.filter(function(item) {
-                return item.department === department;
-            });
+            filteredBeds.filter(
+                function(item) {
+
+                    return (
+                        item.department ===
+                        department
+                    );
+
+                }
+            );
 
 
-        const departmentSection =
-            document.createElement("section");
+        const section =
+            document.createElement(
+                "section"
+            );
 
-        departmentSection.className =
+        section.className =
             "department";
 
 
-        const departmentHeader =
-            document.createElement("div");
+        const header =
+            document.createElement(
+                "div"
+            );
 
-        departmentHeader.className =
+        header.className =
             "department-header";
 
 
         const title =
-            document.createElement("div");
+            document.createElement(
+                "div"
+            );
 
         title.className =
             "department-title";
@@ -1260,22 +1700,31 @@ function renderBeds() {
 
 
         const count =
-            document.createElement("div");
+            document.createElement(
+                "div"
+            );
 
         count.className =
             "department-count";
 
         count.textContent =
-            departmentBeds.length + " bed" +
-            (departmentBeds.length === 1 ? "" : "s");
+            departmentBeds.length +
+            " bed" +
+            (
+                departmentBeds.length === 1
+                    ? ""
+                    : "s"
+            );
 
 
-        departmentHeader.appendChild(title);
-        departmentHeader.appendChild(count);
+        header.appendChild(title);
+        header.appendChild(count);
 
 
         const grid =
-            document.createElement("div");
+            document.createElement(
+                "div"
+            );
 
         grid.className =
             "bed-grid";
@@ -1284,7 +1733,9 @@ function renderBeds() {
         departmentBeds.forEach(function(item) {
 
             const card =
-                document.createElement("div");
+                document.createElement(
+                    "div"
+                );
 
             card.className =
                 "bed-card";
@@ -1309,15 +1760,13 @@ function renderBeds() {
 
 
             if (esi) {
+
                 card.classList.add(
                     getESIClass(esi)
                 );
+
             }
 
-
-            /* ---------------------------------------------
-               CARD CONTENT
-            --------------------------------------------- */
 
             card.innerHTML = `
 
@@ -1337,28 +1786,42 @@ function renderBeds() {
 
                         </div>
 
-                        <button
-                            type="button"
-                            class="status-badge ${
-                                status === "Available"
-                                    ? "available"
-                                    : "occupied"
-                            }"
-                        >
-                            ${status.toUpperCase()}
-                        </button>
+                    </div>
+
+
+                    <div class="
+                        bed-status
+                        ${
+                            status === "Available"
+                                ? "available"
+                                : "occupied"
+                        }
+                    ">
+
+                        ${
+                            status === "Available"
+                                ? "AVAILABLE"
+                                : "OCCUPIED"
+                        }
 
                     </div>
 
+
                     <div class="
                         esi-label
-                        ${esi ? getESIClass(esi) : "none"}
+                        ${
+                            esi
+                                ? getESIClass(esi)
+                                : "none"
+                        }
                     ">
+
                         ${
                             esi
                                 ? esi
                                 : "No ESI selected"
                         }
+
                     </div>
 
                 </div>
@@ -1366,50 +1829,57 @@ function renderBeds() {
             `;
 
 
-            /* ---------------------------------------------
-               WHOLE CARD CLICK
-               
-               AVAILABLE:
-               1. Automatically becomes occupied
-               2. ESI popup automatically opens
-
-               OCCUPIED:
-               ESI popup opens again
-            --------------------------------------------- */
+            /* =================================================
+               WHOLE CARD = ONLY BED CONTROL
+            ================================================= */
 
             card.addEventListener(
                 "click",
                 function(event) {
 
                     /*
-                     * If user clicked the status button,
-                     * do not trigger the whole-card ESI action.
+                     * Ignore clicks generated by
+                     * anything inside the popup.
                      */
                     if (
                         event.target.closest(
-                            ".status-badge"
+                            ".esi-popover"
                         )
                     ) {
+
                         return;
+
                     }
 
 
                     /*
-                     * AVAILABLE BED
+                     * AVAILABLE → OCCUPIED
                      */
                     if (
                         bedStatus[item.full] ===
                         "Available"
                     ) {
 
-                        toggleBed(item.full);
+                        bedStatus[item.full] =
+                            "Occupied";
+
+
+                        bedESI[item.full] =
+                            "";
+
+
+                        createOccupiedActivity(
+                            item.full
+                        );
+
+
+                        renderAll();
 
 
                         /*
-                         * toggleBed() rerenders
-                         * the entire bed area.
-                         *
-                         * Find the newly rendered card.
+                         * Find the newly rendered
+                         * card and immediately
+                         * open ESI selection.
                          */
                         const updatedCard =
                             document.querySelector(
@@ -1428,14 +1898,12 @@ function renderBeds() {
                         }
 
                         return;
+
                     }
 
 
                     /*
-                     * OCCUPIED BED
-                     *
-                     * Clicking anywhere on the whole
-                     * card opens ESI selection again.
+                     * OCCUPIED → OPEN ESI
                      */
                     openESIPopover(
                         card,
@@ -1447,57 +1915,49 @@ function renderBeds() {
             );
 
 
-            /* ---------------------------------------------
-               STATUS BUTTON
-               
-               This is the Available / Occupied toggle.
-            --------------------------------------------- */
-
-            const statusBadge =
-                card.querySelector(
-                    ".status-badge"
-                );
-
-
-            statusBadge.addEventListener(
-                "click",
-                function(event) {
-
-                    event.stopPropagation();
-
-                    toggleBed(item.full);
-
-                }
-            );
-
-
             grid.appendChild(card);
 
         });
 
 
-        departmentSection.appendChild(
-            departmentHeader
-        );
+        section.appendChild(header);
+        section.appendChild(grid);
 
-        departmentSection.appendChild(
-            grid
-        );
-
-        bedContainer.appendChild(
-            departmentSection
-        );
+        bedContainer.appendChild(section);
 
     });
 
 
-    updateSummary();
+    /*
+     * If search has no results.
+     */
+    if (
+        filteredBeds.length === 0
+    ) {
+
+        bedContainer.innerHTML = `
+
+            <div
+                style="
+                    background:white;
+                    padding:30px;
+                    text-align:center;
+                    border-radius:14px;
+                    color:#9ca3af;
+                "
+            >
+                No beds or rooms found.
+            </div>
+
+        `;
+
+    }
 
 }
 
 
 /* =========================================================
-   OPEN ESI POPOVER
+   OPEN ESI POPUP
 ========================================================= */
 
 function openESIPopover(
@@ -1507,36 +1967,45 @@ function openESIPopover(
 ) {
 
     /*
-     * Prevent duplicate popovers.
+     * Remove any other open ESI popups.
      */
-    const existing =
-        card.querySelector(".esi-popover");
+    document
+        .querySelectorAll(
+            ".esi-popover"
+        )
+        .forEach(function(popup) {
 
-    if (existing) {
-        existing.remove();
-        return;
-    }
+            popup.remove();
+
+        });
 
 
-    const popover =
-        document.createElement("div");
+    const popup =
+        document.createElement(
+            "div"
+        );
 
-    popover.className =
+    popup.className =
         "esi-popover";
 
 
     const title =
-        document.createElement("div");
+        document.createElement(
+            "div"
+        );
 
     title.className =
         "esi-popover-title";
 
     title.textContent =
-        shortName + " • Select ESI";
+        shortName +
+        " • Select ESI";
 
 
     const options =
-        document.createElement("div");
+        document.createElement(
+            "div"
+        );
 
     options.className =
         "esi-options";
@@ -1553,214 +2022,233 @@ function openESIPopover(
 
     esiValues.forEach(function(esi) {
 
-        const option =
-            document.createElement("button");
+        const button =
+            document.createElement(
+                "button"
+            );
 
-        option.type =
+
+        button.type =
             "button";
 
-        option.className =
+
+        button.className =
             "esi-option " +
             getESIClass(esi);
 
 
-        option.textContent =
-            esi.replace("ESI ", "");
+        button.textContent =
+            esi.replace(
+                "ESI ",
+                ""
+            );
 
 
-        /*
-         * Highlight currently selected ESI.
-         */
-        if (bedESI[bed] === esi) {
+        button.title =
+            esi;
 
-            option.classList.add(
+
+        if (
+            bedESI[bed] ===
+            esi
+        ) {
+
+            button.classList.add(
                 "selected"
             );
 
         }
 
 
-        option.title =
-            esi;
-
-
-        option.addEventListener(
+        button.addEventListener(
             "click",
             function(event) {
 
                 event.stopPropagation();
 
-                /*
-                 * Save ESI.
-                 */
-                bedESI[bed] = esi;
+
+                bedESI[bed] =
+                    esi;
 
 
-                /*
-                 * Close popup.
-                 */
-                popover.remove();
+                updateActivityESI(
+                    bed,
+                    esi
+                );
 
 
-                /*
-                 * Re-render card so the
-                 * whole card gets the correct
-                 * ESI border color.
-                 */
-                renderBeds();
+                popup.remove();
+
+
+                renderAll();
 
             }
         );
 
 
-        options.appendChild(option);
+        options.appendChild(
+            button
+        );
 
     });
 
 
-    /* ---------------------------------------------
-       CLEAR ESI
-    --------------------------------------------- */
+    /* =====================================================
+       POPUP ACTIONS
+    ===================================================== */
 
-    const clearButton =
-        document.createElement("button");
+    const actions =
+        document.createElement(
+            "div"
+        );
 
-    clearButton.type =
+    actions.className =
+        "esi-actions";
+
+
+    /*
+     * MAKE AVAILABLE
+     */
+    const availableButton =
+        document.createElement(
+            "button"
+        );
+
+
+    availableButton.type =
         "button";
 
-    clearButton.className =
-        "clear-esi";
 
-    clearButton.textContent =
-        "Clear ESI";
+    availableButton.className =
+        "esi-action available-action";
 
 
-    clearButton.addEventListener(
+    availableButton.textContent =
+        "Make Available";
+
+
+    availableButton.addEventListener(
         "click",
         function(event) {
 
             event.stopPropagation();
 
-            bedESI[bed] = "";
 
-            popover.remove();
+            bedStatus[bed] =
+                "Available";
 
-            renderBeds();
+
+            bedESI[bed] =
+                "";
+
+
+            completeOccupiedActivity(
+                bed
+            );
+
+
+            popup.remove();
+
+
+            renderAll();
 
         }
     );
 
 
-    popover.appendChild(title);
-    popover.appendChild(options);
-    popover.appendChild(clearButton);
+    /*
+     * CLOSE
+     */
+    const closeButton =
+        document.createElement(
+            "button"
+        );
 
-    card.appendChild(popover);
+
+    closeButton.type =
+        "button";
+
+
+    closeButton.className =
+        "esi-action";
+
+
+    closeButton.textContent =
+        "Close";
+
+
+    closeButton.addEventListener(
+        "click",
+        function(event) {
+
+            event.stopPropagation();
+
+            popup.remove();
+
+        }
+    );
+
+
+    actions.appendChild(
+        availableButton
+    );
+
+    actions.appendChild(
+        closeButton
+    );
+
+
+    popup.appendChild(title);
+    popup.appendChild(options);
+    popup.appendChild(actions);
 
 
     /*
-     * Prevent clicking inside the popup
-     * from triggering the bed card.
+     * Prevent popup click from
+     * reaching the bed card.
      */
-    popover.addEventListener(
+    popup.addEventListener(
         "click",
         function(event) {
+
             event.stopPropagation();
+
         }
+    );
+
+
+    card.appendChild(
+        popup
     );
 
 }
 
 
 /* =========================================================
-   TOGGLE BED
-========================================================= */
-
-function toggleBed(bed) {
-
-    const currentStatus =
-        bedStatus[bed];
-
-
-    /*
-     * AVAILABLE → OCCUPIED
-     */
-    if (currentStatus === "Available") {
-
-        bedStatus[bed] =
-            "Occupied";
-
-
-        /*
-         * No ESI is selected yet.
-         * The card click will immediately
-         * open the ESI selector.
-         */
-        bedESI[bed] = "";
-
-
-        createOccupiedActivity(
-            bed
-        );
-
-    }
-
-
-    /*
-     * OCCUPIED → AVAILABLE
-     */
-    else {
-
-        bedStatus[bed] =
-            "Available";
-
-
-        /*
-         * Once available,
-         * remove ESI classification.
-         */
-        bedESI[bed] = "";
-
-
-        completeOccupiedActivity(
-            bed
-        );
-
-    }
-
-
-    renderBeds();
-
-}
-
-
-/* =========================================================
-   CREATE OCCUPIED ACTIVITY
+   ACTIVITY RECORD
 ========================================================= */
 
 function createOccupiedActivity(
     bed
 ) {
 
-    const time =
-        formatActivityTime(
-            new Date()
-        );
-
-
     activityRecords[bed] = {
-        time: time,
-        bed: bed,
-        status: "Occupied",
-        esi: ""
+
+        time:
+            formatActivityTime(
+                new Date()
+            ),
+
+        bed:
+            bed,
+
+        status:
+            "Occupied",
+
+        esi:
+            ""
+
     };
-
-
-    /*
-     * A new activity has been created.
-     * It is not considered cleared.
-     */
-    clearedActiveLogs = false;
 
 
     renderActivityLog();
@@ -1769,18 +2257,13 @@ function createOccupiedActivity(
 
 
 /* =========================================================
-   COMPLETE OCCUPIED ACTIVITY
+   COMPLETE ACTIVITY
 ========================================================= */
 
 function completeOccupiedActivity(
     bed
 ) {
 
-    /*
-     * If the activity log was cleared while
-     * this bed was occupied, do not create
-     * a fake historical activity record.
-     */
     if (
         !activityRecords[bed]
     ) {
@@ -1792,11 +2275,9 @@ function completeOccupiedActivity(
     }
 
 
-    /*
-     * Update the same bed record.
-     */
     activityRecords[bed].status =
         "Available";
+
 
     activityRecords[bed].esi =
         bedESI[bed] || "";
@@ -1808,7 +2289,7 @@ function completeOccupiedActivity(
 
 
 /* =========================================================
-   UPDATE ESI IN ACTIVITY RECORD
+   UPDATE ACTIVITY ESI
 ========================================================= */
 
 function updateActivityESI(
@@ -1821,9 +2302,12 @@ function updateActivityESI(
     ) {
 
         activityRecords[bed].esi =
-            esi || "";
+            esi;
 
     }
+
+
+    renderActivityLog();
 
 }
 
@@ -1863,13 +2347,16 @@ function renderActivityLog() {
     const records =
         Object.values(
             activityRecords
+        ).sort(
+            function(a, b) {
+
+                return (
+                    new Date(b.time) -
+                    new Date(a.time)
+                );
+
+            }
         );
-
-
-    /*
-     * Show newest first.
-     */
-    records.reverse();
 
 
     if (
@@ -1877,16 +2364,20 @@ function renderActivityLog() {
     ) {
 
         const row =
-            document.createElement("tr");
+            document.createElement(
+                "tr"
+            );
 
 
         row.innerHTML = `
+
             <td
                 colspan="4"
                 class="activity-empty"
             >
                 No activity records.
             </td>
+
         `;
 
 
@@ -1902,10 +2393,6 @@ function renderActivityLog() {
 
     records.forEach(function(record) {
 
-        /*
-         * Keep ESI synchronized with the
-         * current bed selection.
-         */
         if (
             bedStatus[record.bed] ===
             "Occupied"
@@ -1918,7 +2405,9 @@ function renderActivityLog() {
 
 
         const row =
-            document.createElement("tr");
+            document.createElement(
+                "tr"
+            );
 
 
         const statusClass =
@@ -1966,7 +2455,7 @@ function renderActivityLog() {
 
 
 /* =========================================================
-   UPDATE SUMMARY
+   UPDATE OVERALL SUMMARY
 ========================================================= */
 
 function updateSummary() {
@@ -1975,11 +2464,8 @@ function updateSummary() {
         beds.length;
 
 
-    let available =
-        0;
-
-    let occupied =
-        0;
+    let available = 0;
+    let occupied = 0;
 
 
     beds.forEach(function(item) {
@@ -2001,24 +2487,44 @@ function updateSummary() {
 
 
     const rate =
-        total === 0
-            ? 0
-            : Math.round(
+        total > 0
+            ? Math.round(
                 (occupied / total) * 100
-            );
+            )
+            : 0;
 
 
     totalCount.textContent =
         total;
 
+
     availableCount.textContent =
         available;
+
 
     occupiedCount.textContent =
         occupied;
 
+
     occupancyRate.textContent =
         rate + "%";
+
+}
+
+
+/* =========================================================
+   RENDER EVERYTHING
+========================================================= */
+
+function renderAll() {
+
+    renderBeds();
+
+    renderStatistics();
+
+    updateSummary();
+
+    renderActivityLog();
 
 }
 
@@ -2038,7 +2544,7 @@ searchInput.addEventListener(
 
 
 /* =========================================================
-   CLEAR ACTIVITY LOG
+   CLEAR LOG
 ========================================================= */
 
 clearLogButton.addEventListener(
@@ -2077,9 +2583,6 @@ confirmClearLog.addEventListener(
     "click",
     function() {
 
-        /*
-         * Clear the displayed activity records.
-         */
         Object.keys(
             activityRecords
         ).forEach(function(key) {
@@ -2087,9 +2590,6 @@ confirmClearLog.addEventListener(
             delete activityRecords[key];
 
         });
-
-
-        clearedActiveLogs = true;
 
 
         clearLogModal.classList.remove(
@@ -2104,7 +2604,7 @@ confirmClearLog.addEventListener(
 
 
 /* =========================================================
-   CLOSE MODAL WHEN CLICKING OUTSIDE
+   CLOSE MODAL OUTSIDE
 ========================================================= */
 
 clearLogModal.addEventListener(
@@ -2127,19 +2627,17 @@ clearLogModal.addEventListener(
 
 
 /* =========================================================
-   CLOSE ESI POPOVERS WHEN CLICKING OUTSIDE
+   CLOSE ESI WHEN CLICKING OUTSIDE
 ========================================================= */
 
 document.addEventListener(
     "click",
     function(event) {
 
-        /*
-         * If the click happened inside a bed card,
-         * the card's own listener handles it.
-         */
         if (
-            event.target.closest(".bed-card")
+            event.target.closest(
+                ".bed-card"
+            )
         ) {
 
             return;
@@ -2151,9 +2649,9 @@ document.addEventListener(
             .querySelectorAll(
                 ".esi-popover"
             )
-            .forEach(function(popover) {
+            .forEach(function(popup) {
 
-                popover.remove();
+                popup.remove();
 
             });
 
@@ -2162,63 +2660,10 @@ document.addEventListener(
 
 
 /* =========================================================
-   INITIAL RENDER
+   INITIALIZE
 ========================================================= */
 
-renderBeds();
-renderActivityLog();
-updateSummary();
-
-
-/* =========================================================
-   KEEP ACTIVITY ESI SYNCHRONIZED
-========================================================= */
-
-setInterval(
-    function() {
-
-        let changed = false;
-
-
-        Object.keys(
-            activityRecords
-        ).forEach(function(bed) {
-
-            if (
-                bedStatus[bed] ===
-                "Occupied"
-            ) {
-
-                const currentESI =
-                    bedESI[bed] || "";
-
-
-                if (
-                    activityRecords[bed].esi !==
-                    currentESI
-                ) {
-
-                    activityRecords[bed].esi =
-                        currentESI;
-
-                    changed = true;
-
-                }
-
-            }
-
-        });
-
-
-        if (changed) {
-
-            renderActivityLog();
-
-        }
-
-    },
-    500
-);
+renderAll();
 
 </script>
 
