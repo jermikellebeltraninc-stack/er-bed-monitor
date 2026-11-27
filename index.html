@@ -3,1153 +3,925 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b3d91">
-
-<title>ER Bed Monitoring System</title>
+<title>ER BedTrack</title>
 
 <style>
-
-/* =========================================================
-   GLOBAL
-========================================================= */
-
-* {
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f4f7fb;
-    color: #1f2937;
-}
-
-button,
-input {
-    font: inherit;
-}
-
-button {
-    cursor: pointer;
-}
-
-/* =========================================================
-   HEADER
-========================================================= */
-
-.header {
-    background: linear-gradient(135deg, #0b3d91, #1456b8);
-    color: white;
-    padding: 22px 28px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.15);
-}
-
-.header-inner {
-    max-width: 1400px;
-    margin: auto;
-}
-
-.header h1 {
-    margin: 0;
-    font-size: 28px;
-    font-weight: 700;
-}
-
-.header p {
-    margin: 6px 0 0;
-    opacity: 0.9;
-    font-size: 14px;
-}
-
-/* =========================================================
-   MAIN CONTAINER
-========================================================= */
-
-.container {
-    width: min(1400px, calc(100% - 32px));
-    margin: 24px auto 50px;
-}
-
-/* =========================================================
-   OVERALL STATISTICS
-========================================================= */
-
-.summary-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-    margin-bottom: 20px;
-}
-
-.summary-card {
-    background: white;
-    border-radius: 14px;
-    padding: 18px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
-    border: 1px solid #e5e7eb;
-}
-
-.summary-label {
-    font-size: 12px;
-    color: #6b7280;
-    text-transform: uppercase;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-}
-
-.summary-number {
-    margin-top: 6px;
-    font-size: 30px;
-    font-weight: 800;
-}
-
-.summary-number.available {
-    color: #15803d;
-}
-
-.summary-number.occupied {
-    color: #b91c1c;
-}
-
-.summary-number.total {
-    color: #0b3d91;
-}
-
-/* =========================================================
-   DEPARTMENT STATISTICS
-========================================================= */
-
-.statistics-panel {
-    background: white;
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
-    border: 1px solid #e5e7eb;
-}
-
-.statistics-title {
-    font-size: 17px;
-    font-weight: 800;
-    margin-bottom: 14px;
-    color: #111827;
-}
-
-.statistics-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-}
-
-.department-stat {
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    padding: 12px;
-    background: #fafafa;
-}
-
-.department-stat-name {
-    font-size: 12px;
-    font-weight: 800;
-    color: #374151;
-    margin-bottom: 8px;
-}
-
-.department-stat-values {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.stat-available {
-    color: #15803d;
-    font-weight: 800;
-}
-
-.stat-occupied {
-    color: #b91c1c;
-    font-weight: 800;
-}
-
-.stat-total {
-    color: #0b3d91;
-    font-weight: 800;
-}
-
-.stat-separator {
-    color: #9ca3af;
-}
-
-/* =========================================================
-   SEARCH
-========================================================= */
-
-.control-panel {
-    background: white;
-    padding: 16px;
-    border-radius: 14px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
-    border: 1px solid #e5e7eb;
-    margin-bottom: 24px;
-}
-
-.search-input {
-    width: 100%;
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
-    padding: 12px 14px;
-    outline: none;
-    transition: 0.2s;
-}
-
-.search-input:focus {
-    border-color: #0b3d91;
-    box-shadow: 0 0 0 3px rgba(11,61,145,0.1);
-}
-
-/* =========================================================
-   LEGEND
-========================================================= */
-
-.legend {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 24px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-}
-
-.legend-title {
-    font-size: 12px;
-    font-weight: 800;
-    margin-bottom: 10px;
-}
-
-.legend-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.legend-dot {
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-}
-
-/* =========================================================
-   DEPARTMENT SECTION
-========================================================= */
-
-.department {
-    margin-bottom: 28px;
-}
-
-.department-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    gap: 12px;
-}
-
-.department-title {
-    font-size: 20px;
-    font-weight: 800;
-    color: #111827;
-}
-
-.department-count {
-    background: #e8eef8;
-    color: #0b3d91;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-/* =========================================================
-   BED GRID
-========================================================= */
-
-.bed-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 14px;
-}
-
-/* =========================================================
-   BED CARD
-========================================================= */
-
-.bed-card {
-    position: relative;
-    min-height: 120px;
-
-    border-radius: 15px;
-    padding: 16px;
-
-    background: white;
-    border: 3px solid #16a34a;
-
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
-
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-
-    transition:
-        transform 0.15s ease,
-        box-shadow 0.15s ease,
-        border-color 0.15s ease,
-        background 0.15s ease;
-
-    user-select: none;
-}
-
-.bed-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 7px 18px rgba(0,0,0,0.13);
-}
-
-.bed-card:active {
-    transform: scale(0.985);
-}
-
-.bed-card.available {
-    border-color: #16a34a;
-    background: #f0fdf4;
-}
-
-.bed-card.occupied {
-    border-color: #dc2626;
-    background: #fff5f5;
-}
-
-/* =========================================================
-   ESI BORDER COLORS
-========================================================= */
-
-.bed-card.esi-1 {
-    border-color: #7f1d1d;
-    box-shadow: 0 0 0 2px rgba(127,29,29,0.10);
-}
-
-.bed-card.esi-2 {
-    border-color: #dc2626;
-    box-shadow: 0 0 0 2px rgba(220,38,38,0.10);
-}
-
-.bed-card.esi-3 {
-    border-color: #f97316;
-    box-shadow: 0 0 0 2px rgba(249,115,22,0.10);
-}
-
-.bed-card.esi-4 {
-    border-color: #16a34a;
-    box-shadow: 0 0 0 2px rgba(22,163,74,0.10);
-}
-
-.bed-card.esi-5 {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 2px rgba(37,99,235,0.10);
-}
-
-/* =========================================================
-   BED NAME
-========================================================= */
-
-.bed-name-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.bed-short-name {
-    font-size: 22px;
-    font-weight: 900;
-    color: #111827;
-}
-
-.bed-full-name {
-    margin-top: 4px;
-    font-size: 11px;
-    color: #6b7280;
-}
-
-/* =========================================================
-   STATUS TEXT
-========================================================= */
-
-.bed-status {
-    margin-top: 13px;
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-}
-
-.bed-status.available {
-    color: #15803d;
-}
-
-.bed-status.occupied {
-    color: #b91c1c;
-}
-
-/* =========================================================
-   ESI LABEL
-========================================================= */
-
-.esi-label {
-    margin-top: 5px;
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.esi-label.none {
-    color: #9ca3af;
-}
-
-.esi-label.esi-1 {
-    color: #7f1d1d;
-}
-
-.esi-label.esi-2 {
-    color: #dc2626;
-}
-
-.esi-label.esi-3 {
-    color: #ea580c;
-}
-
-.esi-label.esi-4 {
-    color: #15803d;
-}
-
-.esi-label.esi-5 {
-    color: #2563eb;
-}
-
-/* =========================================================
-   ESI POPUP
-========================================================= */
-
-.esi-popover {
-    position: absolute;
-
-    z-index: 500;
-
-    left: 50%;
-    bottom: -68px;
-
-    transform: translateX(-50%);
-
-    width: 190px;
-
-    padding: 10px;
-
-    background: white;
-
-    border: 1px solid #d1d5db;
-    border-radius: 12px;
-
-    box-shadow:
-        0 10px 28px rgba(0,0,0,0.20);
-
-    animation: popIn 0.13s ease-out;
-}
-
-@keyframes popIn {
-
-    from {
-        opacity: 0;
-        transform:
-            translateX(-50%)
-            translateY(-5px)
-            scale(0.97);
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
     }
 
-    to {
-        opacity: 1;
-        transform:
-            translateX(-50%)
-            translateY(0)
-            scale(1);
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background: #f5f7fa;
+        color: #1f2937;
+        min-height: 100vh;
     }
 
-}
-
-.esi-popover-title {
-    text-align: center;
-
-    font-size: 11px;
-
-    font-weight: 800;
-
-    color: #374151;
-
-    margin-bottom: 9px;
-}
-
-.esi-options {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-}
-
-.esi-option {
-    width: 28px;
-    height: 28px;
-
-    border-radius: 50%;
-
-    border: 2px solid transparent;
-
-    color: white;
-
-    font-size: 9px;
-
-    font-weight: 900;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    transition: 0.15s;
-}
-
-.esi-option:hover {
-    transform: scale(1.12);
-}
-
-.esi-option.selected {
-    border-color: #111827;
-
-    box-shadow:
-        0 0 0 2px white,
-        0 0 0 4px #111827;
-}
-
-/* =========================================================
-   ESI COLORS
-========================================================= */
-
-.esi-option.esi-1 {
-    background: #7f1d1d;
-}
-
-.esi-option.esi-2 {
-    background: #dc2626;
-}
-
-.esi-option.esi-3 {
-    background: #f97316;
-}
-
-.esi-option.esi-4 {
-    background: #16a34a;
-}
-
-.esi-option.esi-5 {
-    background: #2563eb;
-}
-
-/* =========================================================
-   POPUP ACTIONS
-========================================================= */
-
-.esi-actions {
-    display: flex;
-    gap: 6px;
-
-    margin-top: 9px;
-}
-
-.esi-action {
-    flex: 1;
-
-    padding: 6px 5px;
-
-    border-radius: 7px;
-
-    font-size: 9px;
-    font-weight: 800;
-
-    border: 1px solid #d1d5db;
-
-    background: #f3f4f6;
-
-    color: #374151;
-}
-
-.esi-action:hover {
-    background: #e5e7eb;
-}
-
-.esi-action.available-action {
-    background: #ecfdf5;
-    color: #15803d;
-    border-color: #bbf7d0;
-}
-
-.esi-action.available-action:hover {
-    background: #d1fae5;
-}
-
-/* =========================================================
-   ACTIVITY LOG
-========================================================= */
-
-.activity-section {
-    background: white;
-    border-radius: 14px;
-    padding: 20px;
-    margin-top: 30px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
-}
-
-.activity-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 15px;
-}
-
-.activity-title {
-    font-size: 20px;
-    font-weight: 800;
-}
-
-.clear-log-btn {
-    border: none;
-    background: #374151;
-    color: white;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.clear-log-btn:hover {
-    background: #1f2937;
-}
-
-.activity-table-wrapper {
-    overflow-x: auto;
-}
-
-.activity-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 650px;
-}
-
-.activity-table th,
-.activity-table td {
-    text-align: left;
-    padding: 11px 10px;
-    border-bottom: 1px solid #e5e7eb;
-    font-size: 12px;
-}
-
-.activity-table th {
-    background: #f8fafc;
-    color: #374151;
-    font-weight: 800;
-}
-
-.activity-empty {
-    text-align: center;
-    color: #9ca3af;
-    padding: 25px;
-}
-
-.log-occupied {
-    color: #dc2626;
-    font-weight: 800;
-}
-
-.log-available {
-    color: #16a34a;
-    font-weight: 800;
-}
-
-/* =========================================================
-   CLEAR LOG MODAL
-========================================================= */
-
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-
-    background: rgba(0,0,0,0.45);
-
-    z-index: 999;
-
-    display: none;
-
-    align-items: center;
-    justify-content: center;
-
-    padding: 20px;
-}
-
-.modal-overlay.show {
-    display: flex;
-}
-
-.modal {
-    width: min(420px, 100%);
-
-    background: white;
-
-    border-radius: 14px;
-
-    padding: 22px;
-
-    box-shadow:
-        0 20px 60px rgba(0,0,0,0.25);
-}
-
-.modal h3 {
-    margin: 0 0 8px;
-}
-
-.modal p {
-    color: #6b7280;
-
-    font-size: 13px;
-
-    line-height: 1.5;
-}
-
-.modal-actions {
-    display: flex;
-
-    justify-content: flex-end;
-
-    gap: 8px;
-
-    margin-top: 18px;
-}
-
-.modal-btn {
-    border: none;
-
-    border-radius: 8px;
-
-    padding: 9px 14px;
-
-    font-size: 12px;
-
-    font-weight: 700;
-}
-
-.modal-cancel {
-    background: #e5e7eb;
-    color: #374151;
-}
-
-.modal-confirm {
-    background: #dc2626;
-    color: white;
-}
-
-/* =========================================================
-   FOOTER
-========================================================= */
-
-.footer {
-    text-align: center;
-
-    color: #9ca3af;
-
-    font-size: 11px;
-
-    padding: 25px 10px;
-}
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-
-@media (max-width: 1000px) {
-
-    .statistics-grid {
-        grid-template-columns: repeat(2, 1fr);
+    /* =========================
+       HEADER
+    ========================= */
+
+    header {
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 22px 30px;
     }
 
-}
+    .header-content {
+        max-width: 1400px;
+        margin: auto;
+    }
 
-@media (max-width: 900px) {
+    .header-title {
+        font-size: 27px;
+        font-weight: 750;
+        color: #111827;
+    }
+
+    .header-subtitle {
+        margin-top: 4px;
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+    /* =========================
+       MAIN
+    ========================= */
+
+    main {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 25px 30px 40px;
+    }
+
+    /* =========================
+       SUMMARY
+    ========================= */
 
     .summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .bed-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-}
-
-@media (max-width: 600px) {
-
-    .header {
-        padding: 18px;
-    }
-
-    .header h1 {
-        font-size: 22px;
-    }
-
-    .container {
-        width: calc(100% - 20px);
-        margin-top: 15px;
-    }
-
-    .summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 9px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 25px;
     }
 
     .summary-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .summary-label {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 8px;
+    }
+
+    .summary-value {
+        font-size: 29px;
+        font-weight: 750;
+        color: #111827;
+    }
+
+    /* =========================
+       DEPARTMENT STATISTICS
+    ========================= */
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 14px;
+        color: #111827;
+    }
+
+    .department-stats {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .department-stat {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
         padding: 13px;
     }
 
-    .summary-number {
-        font-size: 24px;
+    .department-stat-name {
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 8px;
+        color: #374151;
     }
 
-    .statistics-grid {
-        grid-template-columns: 1fr 1fr;
+    .department-stat-values {
+        display: flex;
+        justify-content: space-between;
+        gap: 5px;
+        font-size: 11px;
     }
+
+    .department-stat-values div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .department-stat-values span:first-child {
+        color: #9ca3af;
+    }
+
+    .department-stat-values span:last-child {
+        font-weight: 700;
+        color: #111827;
+        font-size: 14px;
+    }
+
+    /* =========================
+       SEARCH
+    ========================= */
+
+    .search-container {
+        margin-bottom: 20px;
+    }
+
+    .search-input {
+        width: 100%;
+        max-width: 450px;
+        padding: 11px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 9px;
+        background: #ffffff;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .search-input:focus {
+        border-color: #6b7280;
+        box-shadow: 0 0 0 3px rgba(107,114,128,0.1);
+    }
+
+    /* =========================
+       ESI LEGEND
+    ========================= */
+
+    .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 13px 16px;
+    }
+
+    .legend-title {
+        font-weight: 700;
+        font-size: 13px;
+        margin-right: 5px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: #4b5563;
+    }
+
+    .legend-color {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+    }
+
+    .esi1 {
+        background: #7f1d1d;
+    }
+
+    .esi2 {
+        background: #dc2626;
+    }
+
+    .esi3 {
+        background: #f97316;
+    }
+
+    .esi4 {
+        background: #16a34a;
+    }
+
+    .esi5 {
+        background: #2563eb;
+    }
+
+    /* =========================
+       DEPARTMENT SECTION
+    ========================= */
+
+    .department-section {
+        margin-bottom: 27px;
+    }
+
+    .department-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .department-name {
+        font-size: 18px;
+        font-weight: 750;
+        color: #111827;
+    }
+
+    .department-count {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    /* =========================
+       BED GRID
+    ========================= */
 
     .bed-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
     }
 
     .bed-card {
-        min-height: 110px;
-        padding: 12px;
+        position: relative;
+        z-index: 1;
+        background: #ffffff;
+        border: 2px solid #d1d5db;
+        border-radius: 12px;
+        min-height: 112px;
+        padding: 16px;
+        cursor: pointer;
+        transition:
+            transform 0.15s ease,
+            box-shadow 0.15s ease,
+            border-color 0.15s ease;
+        user-select: none;
     }
 
-    .bed-short-name {
-        font-size: 19px;
+    .bed-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
     }
+
+    /*
+       IMPORTANT:
+       The selected card is raised above neighboring cards
+       while its ESI popup is open.
+    */
+    .bed-card.esi-popup-open {
+        z-index: 1000;
+    }
+
+    .bed-card.available {
+        border-color: #d1d5db;
+    }
+
+    .bed-card.occupied {
+        border-color: #6b7280;
+    }
+
+    .bed-card.esi-1 {
+        border-color: #7f1d1d;
+        box-shadow: inset 0 0 0 1px #7f1d1d;
+    }
+
+    .bed-card.esi-2 {
+        border-color: #dc2626;
+        box-shadow: inset 0 0 0 1px #dc2626;
+    }
+
+    .bed-card.esi-3 {
+        border-color: #f97316;
+        box-shadow: inset 0 0 0 1px #f97316;
+    }
+
+    .bed-card.esi-4 {
+        border-color: #16a34a;
+        box-shadow: inset 0 0 0 1px #16a34a;
+    }
+
+    .bed-card.esi-5 {
+        border-color: #2563eb;
+        box-shadow: inset 0 0 0 1px #2563eb;
+    }
+
+    .bed-name {
+        font-size: 19px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 12px;
+    }
+
+    .bed-status {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        padding: 5px 9px;
+        border-radius: 6px;
+    }
+
+    .status-available {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    .status-occupied {
+        background: #f3f4f6;
+        color: #374151;
+    }
+
+    .bed-esi {
+        margin-top: 11px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .bed-esi.none {
+        color: #9ca3af;
+    }
+
+    .bed-esi.esi1-text {
+        color: #7f1d1d;
+    }
+
+    .bed-esi.esi2-text {
+        color: #dc2626;
+    }
+
+    .bed-esi.esi3-text {
+        color: #ea580c;
+    }
+
+    .bed-esi.esi4-text {
+        color: #16a34a;
+    }
+
+    .bed-esi.esi5-text {
+        color: #2563eb;
+    }
+
+    /* =========================
+       ESI POPOVER
+    ========================= */
 
     .esi-popover {
-        width: 180px;
+        position: absolute;
+        z-index: 2000;
+
+        left: 50%;
+        bottom: calc(100% + 8px);
+
+        transform: translateX(-50%);
+
+        width: 205px;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 13px;
+
+        box-shadow:
+            0 12px 30px rgba(0,0,0,0.16),
+            0 3px 8px rgba(0,0,0,0.08);
+
+        cursor: default;
     }
 
-}
-
-@media (max-width: 380px) {
-
-    .bed-grid {
-        grid-template-columns: 1fr 1fr;
+    /*
+       If there isn't enough room above the card,
+       JavaScript adds .below and moves the popup below.
+    */
+    .esi-popover.below {
+        top: calc(100% + 8px);
+        bottom: auto;
     }
 
-    .bed-card {
-        min-height: 100px;
+    .esi-popover-title {
+        font-size: 13px;
+        font-weight: 750;
+        color: #111827;
+        text-align: center;
+        margin-bottom: 11px;
     }
 
-    .bed-short-name {
-        font-size: 17px;
+    .esi-options {
+        display: flex;
+        justify-content: center;
+        gap: 7px;
     }
 
-}
+    .esi-option {
+        width: 29px;
+        height: 29px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.12s ease;
+    }
 
+    .esi-option:hover {
+        transform: scale(1.12);
+    }
+
+    .esi-option.selected {
+        border-color: #111827;
+        box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #111827;
+    }
+
+    .esi-option.esi1-button {
+        background: #7f1d1d;
+    }
+
+    .esi-option.esi2-button {
+        background: #dc2626;
+    }
+
+    .esi-option.esi3-button {
+        background: #f97316;
+    }
+
+    .esi-option.esi4-button {
+        background: #16a34a;
+    }
+
+    .esi-option.esi5-button {
+        background: #2563eb;
+    }
+
+    .popup-actions {
+        display: flex;
+        gap: 7px;
+        margin-top: 12px;
+    }
+
+    .popup-action {
+        flex: 1;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        border-radius: 7px;
+        padding: 7px 5px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .popup-action:hover {
+        background: #f9fafb;
+    }
+
+    .popup-action.available-action {
+        color: #047857;
+        border-color: #a7f3d0;
+    }
+
+    .popup-action.close-action {
+        color: #4b5563;
+    }
+
+    /* =========================
+       ACTIVITY LOG
+    ========================= */
+
+    .activity-section {
+        margin-top: 35px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .activity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 17px 20px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .activity-title {
+        font-size: 18px;
+        font-weight: 750;
+        color: #111827;
+    }
+
+    .clear-button {
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #374151;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .clear-button:hover {
+        background: #f9fafb;
+    }
+
+    .activity-table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        text-align: left;
+        padding: 12px 20px;
+        border-bottom: 1px solid #f0f1f3;
+        font-size: 13px;
+    }
+
+    th {
+        background: #f9fafb;
+        color: #6b7280;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    td {
+        color: #374151;
+    }
+
+    .activity-status {
+        font-weight: 750;
+    }
+
+    .activity-occupied {
+        color: #374151;
+    }
+
+    .activity-available {
+        color: #047857;
+    }
+
+    .activity-esi {
+        font-weight: 750;
+    }
+
+    .no-activity {
+        text-align: center;
+        color: #9ca3af;
+        padding: 25px;
+    }
+
+    /* =========================
+       MODAL
+    ========================= */
+
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(17,24,39,0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 5000;
+        padding: 20px;
+    }
+
+    .modal-overlay.show {
+        display: flex;
+    }
+
+    .modal {
+        width: 100%;
+        max-width: 390px;
+        background: #ffffff;
+        border-radius: 13px;
+        padding: 22px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+
+    .modal h3 {
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .modal p {
+        font-size: 13px;
+        color: #6b7280;
+        line-height: 1.5;
+        margin-bottom: 18px;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 9px;
+        justify-content: flex-end;
+    }
+
+    .modal-button {
+        padding: 9px 14px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+    }
+
+    .modal-button.danger {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+    }
+
+    /* =========================
+       FOOTER
+    ========================= */
+
+    footer {
+        text-align: center;
+        padding: 25px 20px 35px;
+        color: #9ca3af;
+        font-size: 11px;
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 1100px) {
+        .department-stats {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .bed-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 800px) {
+        header {
+            padding: 18px 18px;
+        }
+
+        main {
+            padding: 20px 18px 35px;
+        }
+
+        .summary-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .department-stats {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .bed-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .header-title {
+            font-size: 22px;
+        }
+
+        .summary-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .summary-card {
+            padding: 14px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+        }
+
+        .department-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .bed-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .bed-card {
+            min-height: 105px;
+            padding: 13px;
+        }
+
+        .bed-name {
+            font-size: 17px;
+        }
+
+        .esi-popover {
+            width: 200px;
+        }
+    }
+
+    @media (max-width: 390px) {
+        .bed-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .bed-card {
+            padding: 11px;
+        }
+    }
 </style>
 </head>
 
-
 <body>
 
-
-<!-- =======================================================
-     HEADER
-======================================================= -->
-
-<header class="header">
-
-    <div class="header-inner">
-
-        <h1>
-            ER Bed Monitoring System
-        </h1>
-
-        <p>
+<header>
+    <div class="header-content">
+        <div class="header-title">ER Bed Monitoring System</div>
+        <div class="header-subtitle">
             Emergency Department Bed Availability Monitoring
-        </p>
-
+        </div>
     </div>
-
 </header>
 
+<main>
 
-<main class="container">
+    <!-- =========================
+         OVERALL STATISTICS
+    ========================= -->
 
+    <div class="summary-grid">
 
-<!-- =======================================================
-     OVERALL SUMMARY
-======================================================= -->
-
-<section class="summary-grid">
-
-    <div class="summary-card">
-
-        <div class="summary-label">
-            Total Beds / Rooms
+        <div class="summary-card">
+            <div class="summary-label">Total Beds / Rooms</div>
+            <div class="summary-value" id="totalBeds">23</div>
         </div>
 
-        <div
-            class="summary-number total"
-            id="totalCount"
-        >
-            23
+        <div class="summary-card">
+            <div class="summary-label">Available</div>
+            <div class="summary-value" id="availableBeds">23</div>
         </div>
 
-    </div>
-
-
-    <div class="summary-card">
-
-        <div class="summary-label">
-            Available
+        <div class="summary-card">
+            <div class="summary-label">Occupied</div>
+            <div class="summary-value" id="occupiedBeds">0</div>
         </div>
 
-        <div
-            class="summary-number available"
-            id="availableCount"
-        >
-            23
+        <div class="summary-card">
+            <div class="summary-label">Occupancy Rate</div>
+            <div class="summary-value" id="occupancyRate">0%</div>
         </div>
 
     </div>
 
 
-    <div class="summary-card">
+    <!-- =========================
+         DEPARTMENT AVAILABILITY
+    ========================= -->
 
-        <div class="summary-label">
-            Occupied
-        </div>
-
-        <div
-            class="summary-number occupied"
-            id="occupiedCount"
-        >
-            0
-        </div>
-
-    </div>
-
-
-    <div class="summary-card">
-
-        <div class="summary-label">
-            Occupancy Rate
-        </div>
-
-        <div
-            class="summary-number total"
-            id="occupancyRate"
-        >
-            0%
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- =======================================================
-     DEPARTMENT STATISTICS
-======================================================= -->
-
-<section class="statistics-panel">
-
-    <div class="statistics-title">
+    <div class="section-title">
         Department Availability Summary
     </div>
 
-    <div
-        class="statistics-grid"
-        id="statisticsGrid"
-    ></div>
-
-</section>
+    <div class="department-stats" id="departmentStats"></div>
 
 
-<!-- =======================================================
-     SEARCH
-======================================================= -->
+    <!-- =========================
+         SEARCH
+    ========================= -->
 
-<section class="control-panel">
-
-    <input
-        type="text"
-        id="searchInput"
-        class="search-input"
-        placeholder="Search bed or room..."
-        autocomplete="off"
-    >
-
-</section>
-
-
-<!-- =======================================================
-     ESI LEGEND
-======================================================= -->
-
-<section class="legend">
-
-    <div class="legend-title">
-        Emergency Severity Index
+    <div class="search-container">
+        <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search bed or department..."
+        >
     </div>
 
-    <div class="legend-items">
+
+    <!-- =========================
+         ESI LEGEND
+    ========================= -->
+
+    <div class="legend">
+
+        <div class="legend-title">
+            ESI:
+        </div>
 
         <div class="legend-item">
-            <span
-                class="legend-dot"
-                style="background:#7f1d1d;"
-            ></span>
+            <span class="legend-color esi1"></span>
             ESI 1
         </div>
 
         <div class="legend-item">
-            <span
-                class="legend-dot"
-                style="background:#dc2626;"
-            ></span>
+            <span class="legend-color esi2"></span>
             ESI 2
         </div>
 
         <div class="legend-item">
-            <span
-                class="legend-dot"
-                style="background:#f97316;"
-            ></span>
+            <span class="legend-color esi3"></span>
             ESI 3
         </div>
 
         <div class="legend-item">
-            <span
-                class="legend-dot"
-                style="background:#16a34a;"
-            ></span>
+            <span class="legend-color esi4"></span>
             ESI 4
         </div>
 
         <div class="legend-item">
-            <span
-                class="legend-dot"
-                style="background:#2563eb;"
-            ></span>
+            <span class="legend-color esi5"></span>
             ESI 5
         </div>
 
     </div>
 
-</section>
+
+    <!-- =========================
+         BED AREA
+    ========================= -->
+
+    <div id="bedContainer"></div>
 
 
-<!-- =======================================================
-     BED CONTAINER
-======================================================= -->
+    <!-- =========================
+         ACTIVITY LOG
+    ========================= -->
 
-<div id="bedContainer"></div>
+    <div class="activity-section">
 
+        <div class="activity-header">
 
-<!-- =======================================================
-     ACTIVITY LOG
-======================================================= -->
+            <div class="activity-title">
+                Activity Log
+            </div>
 
-<section class="activity-section">
+            <button
+                class="clear-button"
+                id="clearLogsButton"
+            >
+                Clear Activity Logs
+            </button>
 
-    <div class="activity-header">
-
-        <div class="activity-title">
-            Activity Log
         </div>
 
-        <button
-            type="button"
-            class="clear-log-btn"
-            id="clearLogButton"
-        >
-            Clear Activity Logs
-        </button>
+        <div class="activity-table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Bed</th>
+                        <th>Status</th>
+                        <th>ESI</th>
+                    </tr>
+                </thead>
+
+                <tbody id="activityTableBody"></tbody>
+
+            </table>
+
+        </div>
 
     </div>
-
-
-    <div class="activity-table-wrapper">
-
-        <table class="activity-table">
-
-            <thead>
-
-                <tr>
-
-                    <th>
-                        Time
-                    </th>
-
-                    <th>
-                        Bed / Room
-                    </th>
-
-                    <th>
-                        Status
-                    </th>
-
-                    <th>
-                        ESI
-                    </th>
-
-                </tr>
-
-            </thead>
-
-            <tbody id="activityTableBody"></tbody>
-
-        </table>
-
-    </div>
-
-</section>
-
 
 </main>
 
 
-<!-- =======================================================
+<footer>
+    ER BedTrack • Emergency Department Bed Monitoring System
+</footer>
+
+
+<!-- =========================
      CLEAR LOG MODAL
-======================================================= -->
+========================= -->
 
 <div
     class="modal-overlay"
-    id="clearLogModal"
+    id="clearModal"
 >
 
     <div class="modal">
@@ -1159,25 +931,22 @@ button {
         </h3>
 
         <p>
-            This will clear the currently displayed
-            activity records. Bed status will not be
-            changed.
+            This will remove all recorded activity from the activity log.
+            Bed availability and occupancy will not be changed.
         </p>
 
         <div class="modal-actions">
 
             <button
-                type="button"
-                class="modal-btn modal-cancel"
-                id="cancelClearLog"
+                class="modal-button"
+                id="cancelClear"
             >
                 Cancel
             </button>
 
             <button
-                type="button"
-                class="modal-btn modal-confirm"
-                id="confirmClearLog"
+                class="modal-button danger"
+                id="confirmClear"
             >
                 Clear Logs
             </button>
@@ -1189,639 +958,338 @@ button {
 </div>
 
 
-<footer class="footer">
-
-    ER Bed Monitoring System
-
-</footer>
-
-
 <script>
 
-/* =========================================================
-   BED DATABASE
-========================================================= */
-
-const beds = [
-
-    /* MEDICINE */
-    {
-        department: "Medicine",
-        short: "M1",
-        full: "Medicine 1"
-    },
-
-    {
-        department: "Medicine",
-        short: "M2",
-        full: "Medicine 2"
-    },
-
-    {
-        department: "Medicine",
-        short: "M3",
-        full: "Medicine 3"
-    },
-
-    {
-        department: "Medicine",
-        short: "M4",
-        full: "Medicine 4"
-    },
-
-    {
-        department: "Medicine",
-        short: "M5",
-        full: "Medicine 5"
-    },
-
-    {
-        department: "Medicine",
-        short: "M6",
-        full: "Medicine 6"
-    },
-
-    {
-        department: "Medicine",
-        short: "M7",
-        full: "Medicine 7"
-    },
-
-    {
-        department: "Medicine",
-        short: "M8",
-        full: "Medicine 8"
-    },
-
-    {
-        department: "Medicine",
-        short: "M9",
-        full: "Medicine 9"
-    },
-
-
-    /* SURGERY */
-    {
-        department: "Surgery",
-        short: "S1",
-        full: "Surgery 1"
-    },
-
-    {
-        department: "Surgery",
-        short: "S2",
-        full: "Surgery 2"
-    },
-
-    {
-        department: "Surgery",
-        short: "S3",
-        full: "Surgery 3"
-    },
-
-    {
-        department: "Surgery",
-        short: "S4",
-        full: "Surgery 4"
-    },
-
-
-    /* PEDIATRIC */
-    {
-        department: "Pediatric",
-        short: "P1",
-        full: "Pediatric 1"
-    },
-
-    {
-        department: "Pediatric",
-        short: "P2",
-        full: "Pediatric 2"
-    },
-
-    {
-        department: "Pediatric",
-        short: "P3",
-        full: "Pediatric 3"
-    },
-
-    {
-        department: "Pediatric",
-        short: "P4",
-        full: "Pediatric 4"
-    },
-
-
-    /* ISOLATION */
-    {
-        department: "Isolation",
-        short: "I1",
-        full: "Isolation 1"
-    },
-
-
-    /* OBSERVATION */
-    {
-        department: "Observation",
-        short: "O1",
-        full: "Observation 1"
-    },
-
-    {
-        department: "Observation",
-        short: "O2",
-        full: "Observation 2"
-    },
-
-    {
-        department: "Observation",
-        short: "O3",
-        full: "Observation 3"
-    },
-
-
-    /* MINOR OR */
-    {
-        department: "Minor OR",
-        short: "OR1",
-        full: "Minor OR 1"
-    },
-
-
-    /* DECONTAMINATION */
-    {
-        department: "Decontamination",
-        short: "D1",
-        full: "Decontamination 1"
-    }
-
-];
-
-
-/* =========================================================
-   APPLICATION STATE
-========================================================= */
-
-const bedStatus = {};
-const bedESI = {};
-const activityRecords = {};
-
-
-/* =========================================================
-   INITIALIZE
-========================================================= */
-
-beds.forEach(function(item) {
-
-    bedStatus[item.full] = "Available";
-
-    bedESI[item.full] = "";
-
-});
-
-
-/* =========================================================
-   DOM
-========================================================= */
-
-const bedContainer =
-    document.getElementById("bedContainer");
-
-const searchInput =
-    document.getElementById("searchInput");
-
-const activityTableBody =
-    document.getElementById(
-        "activityTableBody"
-    );
-
-const totalCount =
-    document.getElementById(
-        "totalCount"
-    );
-
-const availableCount =
-    document.getElementById(
-        "availableCount"
-    );
-
-const occupiedCount =
-    document.getElementById(
-        "occupiedCount"
-    );
-
-const occupancyRate =
-    document.getElementById(
-        "occupancyRate"
-    );
-
-const statisticsGrid =
-    document.getElementById(
-        "statisticsGrid"
-    );
-
-const clearLogButton =
-    document.getElementById(
-        "clearLogButton"
-    );
-
-const clearLogModal =
-    document.getElementById(
-        "clearLogModal"
-    );
-
-const cancelClearLog =
-    document.getElementById(
-        "cancelClearLog"
-    );
-
-const confirmClearLog =
-    document.getElementById(
-        "confirmClearLog"
-    );
-
-
-/* =========================================================
-   ESI CLASS
-========================================================= */
-
-function getESIClass(esi) {
-
-    switch (esi) {
-
-        case "ESI 1":
-            return "esi-1";
-
-        case "ESI 2":
-            return "esi-2";
-
-        case "ESI 3":
-            return "esi-3";
-
-        case "ESI 4":
-            return "esi-4";
-
-        case "ESI 5":
-            return "esi-5";
-
-        default:
-            return "";
-
-    }
-
-}
-
-
-/* =========================================================
-   RENDER DEPARTMENT STATISTICS
-========================================================= */
-
-function renderStatistics() {
-
-    statisticsGrid.innerHTML = "";
-
-
-    const departments = [];
+    /* =========================================================
+       BED CONFIGURATION
+    ========================================================= */
+
+    const beds = [
+
+        /* Medicine */
+        {
+            department: "Medicine",
+            short: "M1",
+            full: "Medicine M1"
+        },
+        {
+            department: "Medicine",
+            short: "M2",
+            full: "Medicine M2"
+        },
+        {
+            department: "Medicine",
+            short: "M3",
+            full: "Medicine M3"
+        },
+        {
+            department: "Medicine",
+            short: "M4",
+            full: "Medicine M4"
+        },
+        {
+            department: "Medicine",
+            short: "M5",
+            full: "Medicine M5"
+        },
+        {
+            department: "Medicine",
+            short: "M6",
+            full: "Medicine M6"
+        },
+        {
+            department: "Medicine",
+            short: "M7",
+            full: "Medicine M7"
+        },
+        {
+            department: "Medicine",
+            short: "M8",
+            full: "Medicine M8"
+        },
+        {
+            department: "Medicine",
+            short: "M9",
+            full: "Medicine M9"
+        },
+
+        /* Surgery */
+        {
+            department: "Surgery",
+            short: "S1",
+            full: "Surgery S1"
+        },
+        {
+            department: "Surgery",
+            short: "S2",
+            full: "Surgery S2"
+        },
+        {
+            department: "Surgery",
+            short: "S3",
+            full: "Surgery S3"
+        },
+        {
+            department: "Surgery",
+            short: "S4",
+            full: "Surgery S4"
+        },
+
+        /* Pediatric */
+        {
+            department: "Pediatric",
+            short: "P1",
+            full: "Pediatric P1"
+        },
+        {
+            department: "Pediatric",
+            short: "P2",
+            full: "Pediatric P2"
+        },
+        {
+            department: "Pediatric",
+            short: "P3",
+            full: "Pediatric P3"
+        },
+        {
+            department: "Pediatric",
+            short: "P4",
+            full: "Pediatric P4"
+        },
+
+        /* Isolation */
+        {
+            department: "Isolation",
+            short: "I1",
+            full: "Isolation I1"
+        },
+
+        /* Observation */
+        {
+            department: "Observation",
+            short: "O1",
+            full: "Observation O1"
+        },
+        {
+            department: "Observation",
+            short: "O2",
+            full: "Observation O2"
+        },
+        {
+            department: "Observation",
+            short: "O3",
+            full: "Observation O3"
+        },
+
+        /* Minor OR */
+        {
+            department: "Minor OR",
+            short: "OR1",
+            full: "Minor OR OR1"
+        },
+
+        /* Decontamination */
+        {
+            department: "Decontamination",
+            short: "D1",
+            full: "Decontamination D1"
+        }
+
+    ];
+
+
+    /* =========================================================
+       APPLICATION STATE
+    ========================================================= */
+
+    const bedStatus = {};
+    const bedESI = {};
+    const activityRecords = {};
 
 
     beds.forEach(function(item) {
 
-        if (
-            !departments.includes(
-                item.department
-            )
-        ) {
-
-            departments.push(
-                item.department
-            );
-
-        }
+        bedStatus[item.full] = "Available";
+        bedESI[item.full] = "";
+        activityRecords[item.full] = null;
 
     });
 
 
-    departments.forEach(function(department) {
+    /* =========================================================
+       DOM ELEMENTS
+    ========================================================= */
 
-        const departmentBeds =
-            beds.filter(function(item) {
+    const bedContainer =
+        document.getElementById("bedContainer");
 
-                return (
-                    item.department ===
-                    department
-                );
+    const departmentStats =
+        document.getElementById("departmentStats");
 
-            });
+    const activityTableBody =
+        document.getElementById("activityTableBody");
+
+    const searchInput =
+        document.getElementById("searchInput");
+
+    const totalBedsElement =
+        document.getElementById("totalBeds");
+
+    const availableBedsElement =
+        document.getElementById("availableBeds");
+
+    const occupiedBedsElement =
+        document.getElementById("occupiedBeds");
+
+    const occupancyRateElement =
+        document.getElementById("occupancyRate");
+
+    const clearLogsButton =
+        document.getElementById("clearLogsButton");
+
+    const clearModal =
+        document.getElementById("clearModal");
+
+    const cancelClear =
+        document.getElementById("cancelClear");
+
+    const confirmClear =
+        document.getElementById("confirmClear");
 
 
-        let available = 0;
-        let occupied = 0;
+    /* =========================================================
+       ESI HELPERS
+    ========================================================= */
+
+    function getESIClass(esi) {
+
+        if (!esi) {
+            return "";
+        }
+
+        return "esi-" + esi;
+    }
 
 
-        departmentBeds.forEach(
-            function(item) {
+    function getESITextClass(esi) {
 
-                if (
-                    bedStatus[item.full] ===
-                    "Available"
-                ) {
+        if (!esi) {
+            return "none";
+        }
 
-                    available++;
+        return "esi" + esi + "-text";
+    }
 
-                } else {
 
-                    occupied++;
+    /* =========================================================
+       STATISTICS
+    ========================================================= */
 
-                }
-
-            }
-        );
-
+    function renderStatistics() {
 
         const total =
-            departmentBeds.length;
+            beds.length;
 
+        const occupied =
+            beds.filter(function(item) {
 
-        const card =
-            document.createElement(
-                "div"
-            );
+                return bedStatus[item.full] === "Occupied";
 
-        card.className =
-            "department-stat";
+            }).length;
 
+        const available =
+            total - occupied;
 
-        card.innerHTML = `
+        const rate =
+            total === 0
+                ? 0
+                : Math.round((occupied / total) * 100);
 
-            <div class="department-stat-name">
-                ${department}
-            </div>
 
-            <div class="department-stat-values">
+        totalBedsElement.textContent =
+            total;
 
-                <span class="stat-available">
-                    ${available} Available
-                </span>
+        availableBedsElement.textContent =
+            available;
 
-                <span class="stat-separator">
-                    |
-                </span>
+        occupiedBedsElement.textContent =
+            occupied;
 
-                <span class="stat-occupied">
-                    ${occupied} Occupied
-                </span>
+        occupancyRateElement.textContent =
+            rate + "%";
 
-                <span class="stat-separator">
-                    |
-                </span>
 
-                <span class="stat-total">
-                    ${total} Total
-                </span>
+        /* Department statistics */
 
-            </div>
+        const departments = [
+            "Medicine",
+            "Surgery",
+            "Pediatric",
+            "Isolation",
+            "Observation",
+            "Minor OR",
+            "Decontamination"
+        ];
 
-        `;
 
+        departmentStats.innerHTML = "";
 
-        statisticsGrid.appendChild(
-            card
-        );
 
-    });
+        departments.forEach(function(department) {
 
-}
+            const departmentBeds =
+                beds.filter(function(item) {
 
+                    return item.department === department;
 
-/* =========================================================
-   RENDER BEDS
-========================================================= */
+                });
 
-function renderBeds() {
 
-    const searchTerm =
-        searchInput.value
-            .trim()
-            .toLowerCase();
+            const totalDepartmentBeds =
+                departmentBeds.length;
 
 
-    bedContainer.innerHTML = "";
+            const occupiedDepartmentBeds =
+                departmentBeds.filter(function(item) {
 
+                    return bedStatus[item.full] === "Occupied";
 
-    const filteredBeds =
-        beds.filter(function(item) {
+                }).length;
 
-            return (
 
-                item.short
-                    .toLowerCase()
-                    .includes(searchTerm)
+            const availableDepartmentBeds =
+                totalDepartmentBeds -
+                occupiedDepartmentBeds;
 
-                ||
-
-                item.full
-                    .toLowerCase()
-                    .includes(searchTerm)
-
-                ||
-
-                item.department
-                    .toLowerCase()
-                    .includes(searchTerm)
-
-            );
-
-        });
-
-
-    const departments = [];
-
-
-    filteredBeds.forEach(function(item) {
-
-        if (
-            !departments.includes(
-                item.department
-            )
-        ) {
-
-            departments.push(
-                item.department
-            );
-
-        }
-
-    });
-
-
-    departments.forEach(function(department) {
-
-        const departmentBeds =
-            filteredBeds.filter(
-                function(item) {
-
-                    return (
-                        item.department ===
-                        department
-                    );
-
-                }
-            );
-
-
-        const section =
-            document.createElement(
-                "section"
-            );
-
-        section.className =
-            "department";
-
-
-        const header =
-            document.createElement(
-                "div"
-            );
-
-        header.className =
-            "department-header";
-
-
-        const title =
-            document.createElement(
-                "div"
-            );
-
-        title.className =
-            "department-title";
-
-        title.textContent =
-            department;
-
-
-        const count =
-            document.createElement(
-                "div"
-            );
-
-        count.className =
-            "department-count";
-
-        count.textContent =
-            departmentBeds.length +
-            " bed" +
-            (
-                departmentBeds.length === 1
-                    ? ""
-                    : "s"
-            );
-
-
-        header.appendChild(title);
-        header.appendChild(count);
-
-
-        const grid =
-            document.createElement(
-                "div"
-            );
-
-        grid.className =
-            "bed-grid";
-
-
-        departmentBeds.forEach(function(item) {
 
             const card =
-                document.createElement(
-                    "div"
-                );
+                document.createElement("div");
 
             card.className =
-                "bed-card";
-
-
-            card.dataset.bed =
-                item.full;
-
-
-            const status =
-                bedStatus[item.full];
-
-            const esi =
-                bedESI[item.full];
-
-
-            card.classList.add(
-                status === "Available"
-                    ? "available"
-                    : "occupied"
-            );
-
-
-            if (esi) {
-
-                card.classList.add(
-                    getESIClass(esi)
-                );
-
-            }
+                "department-stat";
 
 
             card.innerHTML = `
 
-                <div>
+                <div class="department-stat-name">
+                    ${department}
+                </div>
 
-                    <div class="bed-name-row">
+                <div class="department-stat-values">
 
-                        <div>
-
-                            <div class="bed-short-name">
-                                ${item.short}
-                            </div>
-
-                            <div class="bed-full-name">
-                                ${item.full}
-                            </div>
-
-                        </div>
-
+                    <div>
+                        <span>Available</span>
+                        <span>${availableDepartmentBeds}</span>
                     </div>
 
-
-                    <div class="
-                        bed-status
-                        ${
-                            status === "Available"
-                                ? "available"
-                                : "occupied"
-                        }
-                    ">
-
-                        ${
-                            status === "Available"
-                                ? "AVAILABLE"
-                                : "OCCUPIED"
-                        }
-
+                    <div>
+                        <span>Occupied</span>
+                        <span>${occupiedDepartmentBeds}</span>
                     </div>
 
-
-                    <div class="
-                        esi-label
-                        ${
-                            esi
-                                ? getESIClass(esi)
-                                : "none"
-                        }
-                    ">
-
-                        ${
-                            esi
-                                ? esi
-                                : "No ESI selected"
-                        }
-
+                    <div>
+                        <span>Total</span>
+                        <span>${totalDepartmentBeds}</span>
                     </div>
 
                 </div>
@@ -1829,841 +1297,1024 @@ function renderBeds() {
             `;
 
 
-            /* =================================================
-               WHOLE CARD = ONLY BED CONTROL
-            ================================================= */
+            departmentStats.appendChild(card);
 
-            card.addEventListener(
-                "click",
-                function(event) {
+        });
 
-                    /*
-                     * Ignore clicks generated by
-                     * anything inside the popup.
-                     */
-                    if (
-                        event.target.closest(
-                            ".esi-popover"
-                        )
-                    ) {
-
-                        return;
-
-                    }
+    }
 
 
-                    /*
-                     * AVAILABLE → OCCUPIED
-                     */
-                    if (
-                        bedStatus[item.full] ===
-                        "Available"
-                    ) {
+    /* =========================================================
+       RENDER BED CARDS
+    ========================================================= */
 
-                        bedStatus[item.full] =
-                            "Occupied";
+    function renderBeds() {
 
-
-                        bedESI[item.full] =
-                            "";
+        const searchValue =
+            searchInput.value
+                .trim()
+                .toLowerCase();
 
 
-                        createOccupiedActivity(
-                            item.full
-                        );
+        bedContainer.innerHTML = "";
 
 
-                        renderAll();
+        const departments = [
+            "Medicine",
+            "Surgery",
+            "Pediatric",
+            "Isolation",
+            "Observation",
+            "Minor OR",
+            "Decontamination"
+        ];
 
 
-                        /*
-                         * Find the newly rendered
-                         * card and immediately
-                         * open ESI selection.
-                         */
-                        const updatedCard =
-                            document.querySelector(
-                                `.bed-card[data-bed="${item.full}"]`
+        departments.forEach(function(department) {
+
+            const departmentBeds =
+                beds.filter(function(item) {
+
+                    return item.department === department;
+
+                });
+
+
+            const filteredBeds =
+                departmentBeds.filter(function(item) {
+
+                    return (
+                        item.short.toLowerCase().includes(searchValue) ||
+                        item.full.toLowerCase().includes(searchValue) ||
+                        item.department.toLowerCase().includes(searchValue)
+                    );
+
+                });
+
+
+            if (filteredBeds.length === 0) {
+                return;
+            }
+
+
+            const section =
+                document.createElement("section");
+
+            section.className =
+                "department-section";
+
+
+            const header =
+                document.createElement("div");
+
+            header.className =
+                "department-header";
+
+
+            header.innerHTML = `
+
+                <div class="department-name">
+                    ${department}
+                </div>
+
+                <div class="department-count">
+                    ${filteredBeds.length} room${filteredBeds.length !== 1 ? "s" : ""}
+                </div>
+
+            `;
+
+
+            const grid =
+                document.createElement("div");
+
+            grid.className =
+                "bed-grid";
+
+
+            filteredBeds.forEach(function(item) {
+
+                const card =
+                    document.createElement("div");
+
+
+                const status =
+                    bedStatus[item.full];
+
+
+                const esi =
+                    bedESI[item.full];
+
+
+                card.className =
+                    "bed-card " +
+                    (status === "Occupied"
+                        ? "occupied"
+                        : "available") +
+                    " " +
+                    getESIClass(esi);
+
+
+                card.dataset.bed =
+                    item.full;
+
+
+                const esiText =
+                    esi
+                        ? "ESI " + esi
+                        : "No ESI selected";
+
+
+                card.innerHTML = `
+
+                    <div class="bed-name">
+                        ${item.short}
+                    </div>
+
+                    <div class="bed-status ${
+                        status === "Occupied"
+                            ? "status-occupied"
+                            : "status-available"
+                    }">
+                        ${status.toUpperCase()}
+                    </div>
+
+                    <div class="bed-esi ${
+                        getESITextClass(esi)
+                    }">
+                        ${esiText}
+                    </div>
+
+                `;
+
+
+                /*
+                    WHOLE CARD IS CLICKABLE
+
+                    AVAILABLE:
+                    1. Card becomes occupied
+                    2. Activity is created
+                    3. ESI popup opens
+
+                    OCCUPIED:
+                    1. ESI popup opens
+                */
+
+                card.addEventListener(
+                    "click",
+                    function(event) {
+
+                        if (
+                            event.target.closest(
+                                ".esi-popover"
+                            )
+                        ) {
+                            return;
+                        }
+
+
+                        /* AVAILABLE */
+
+                        if (
+                            bedStatus[item.full] ===
+                            "Available"
+                        ) {
+
+                            bedStatus[item.full] =
+                                "Occupied";
+
+                            bedESI[item.full] =
+                                "";
+
+                            createOccupiedActivity(
+                                item.full
                             );
 
 
-                        if (updatedCard) {
+                            renderAll();
 
-                            openESIPopover(
-                                updatedCard,
-                                item.full,
-                                item.short
-                            );
+
+                            /*
+                               Because renderAll()
+                               recreates the card,
+                               locate the new card
+                               before opening popup.
+                            */
+
+                            const updatedCard =
+                                document.querySelector(
+                                    `.bed-card[data-bed="${item.full}"]`
+                                );
+
+
+                            if (updatedCard) {
+
+                                openESIPopover(
+                                    updatedCard,
+                                    item.full,
+                                    item.short
+                                );
+
+                            }
+
+                            return;
 
                         }
 
-                        return;
+
+                        /* OCCUPIED */
+
+                        openESIPopover(
+                            card,
+                            item.full,
+                            item.short
+                        );
 
                     }
-
-
-                    /*
-                     * OCCUPIED → OPEN ESI
-                     */
-                    openESIPopover(
-                        card,
-                        item.full,
-                        item.short
-                    );
-
-                }
-            );
-
-
-            grid.appendChild(card);
-
-        });
-
-
-        section.appendChild(header);
-        section.appendChild(grid);
-
-        bedContainer.appendChild(section);
-
-    });
-
-
-    /*
-     * If search has no results.
-     */
-    if (
-        filteredBeds.length === 0
-    ) {
-
-        bedContainer.innerHTML = `
-
-            <div
-                style="
-                    background:white;
-                    padding:30px;
-                    text-align:center;
-                    border-radius:14px;
-                    color:#9ca3af;
-                "
-            >
-                No beds or rooms found.
-            </div>
-
-        `;
-
-    }
-
-}
-
-
-/* =========================================================
-   OPEN ESI POPUP
-========================================================= */
-
-function openESIPopover(
-    card,
-    bed,
-    shortName
-) {
-
-    /*
-     * Remove any other open ESI popups.
-     */
-    document
-        .querySelectorAll(
-            ".esi-popover"
-        )
-        .forEach(function(popup) {
-
-            popup.remove();
-
-        });
-
-
-    const popup =
-        document.createElement(
-            "div"
-        );
-
-    popup.className =
-        "esi-popover";
-
-
-    const title =
-        document.createElement(
-            "div"
-        );
-
-    title.className =
-        "esi-popover-title";
-
-    title.textContent =
-        shortName +
-        " • Select ESI";
-
-
-    const options =
-        document.createElement(
-            "div"
-        );
-
-    options.className =
-        "esi-options";
-
-
-    const esiValues = [
-        "ESI 1",
-        "ESI 2",
-        "ESI 3",
-        "ESI 4",
-        "ESI 5"
-    ];
-
-
-    esiValues.forEach(function(esi) {
-
-        const button =
-            document.createElement(
-                "button"
-            );
-
-
-        button.type =
-            "button";
-
-
-        button.className =
-            "esi-option " +
-            getESIClass(esi);
-
-
-        button.textContent =
-            esi.replace(
-                "ESI ",
-                ""
-            );
-
-
-        button.title =
-            esi;
-
-
-        if (
-            bedESI[bed] ===
-            esi
-        ) {
-
-            button.classList.add(
-                "selected"
-            );
-
-        }
-
-
-        button.addEventListener(
-            "click",
-            function(event) {
-
-                event.stopPropagation();
-
-
-                bedESI[bed] =
-                    esi;
-
-
-                updateActivityESI(
-                    bed,
-                    esi
                 );
 
 
-                popup.remove();
+                grid.appendChild(card);
 
+            });
 
-                renderAll();
 
-            }
-        );
+            section.appendChild(header);
+            section.appendChild(grid);
 
-
-        options.appendChild(
-            button
-        );
-
-    });
-
-
-    /* =====================================================
-       POPUP ACTIONS
-    ===================================================== */
-
-    const actions =
-        document.createElement(
-            "div"
-        );
-
-    actions.className =
-        "esi-actions";
-
-
-    /*
-     * MAKE AVAILABLE
-     */
-    const availableButton =
-        document.createElement(
-            "button"
-        );
-
-
-    availableButton.type =
-        "button";
-
-
-    availableButton.className =
-        "esi-action available-action";
-
-
-    availableButton.textContent =
-        "Make Available";
-
-
-    availableButton.addEventListener(
-        "click",
-        function(event) {
-
-            event.stopPropagation();
-
-
-            bedStatus[bed] =
-                "Available";
-
-
-            bedESI[bed] =
-                "";
-
-
-            completeOccupiedActivity(
-                bed
-            );
-
-
-            popup.remove();
-
-
-            renderAll();
-
-        }
-    );
-
-
-    /*
-     * CLOSE
-     */
-    const closeButton =
-        document.createElement(
-            "button"
-        );
-
-
-    closeButton.type =
-        "button";
-
-
-    closeButton.className =
-        "esi-action";
-
-
-    closeButton.textContent =
-        "Close";
-
-
-    closeButton.addEventListener(
-        "click",
-        function(event) {
-
-            event.stopPropagation();
-
-            popup.remove();
-
-        }
-    );
-
-
-    actions.appendChild(
-        availableButton
-    );
-
-    actions.appendChild(
-        closeButton
-    );
-
-
-    popup.appendChild(title);
-    popup.appendChild(options);
-    popup.appendChild(actions);
-
-
-    /*
-     * Prevent popup click from
-     * reaching the bed card.
-     */
-    popup.addEventListener(
-        "click",
-        function(event) {
-
-            event.stopPropagation();
-
-        }
-    );
-
-
-    card.appendChild(
-        popup
-    );
-
-}
-
-
-/* =========================================================
-   ACTIVITY RECORD
-========================================================= */
-
-function createOccupiedActivity(
-    bed
-) {
-
-    activityRecords[bed] = {
-
-        time:
-            formatActivityTime(
-                new Date()
-            ),
-
-        bed:
-            bed,
-
-        status:
-            "Occupied",
-
-        esi:
-            ""
-
-    };
-
-
-    renderActivityLog();
-
-}
-
-
-/* =========================================================
-   COMPLETE ACTIVITY
-========================================================= */
-
-function completeOccupiedActivity(
-    bed
-) {
-
-    if (
-        !activityRecords[bed]
-    ) {
-
-        renderActivityLog();
-
-        return;
-
-    }
-
-
-    activityRecords[bed].status =
-        "Available";
-
-
-    activityRecords[bed].esi =
-        bedESI[bed] || "";
-
-
-    renderActivityLog();
-
-}
-
-
-/* =========================================================
-   UPDATE ACTIVITY ESI
-========================================================= */
-
-function updateActivityESI(
-    bed,
-    esi
-) {
-
-    if (
-        activityRecords[bed]
-    ) {
-
-        activityRecords[bed].esi =
-            esi;
-
-    }
-
-
-    renderActivityLog();
-
-}
-
-
-/* =========================================================
-   FORMAT TIME
-========================================================= */
-
-function formatActivityTime(
-    date
-) {
-
-    return date.toLocaleString(
-        undefined,
-        {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit"
-        }
-    );
-
-}
-
-
-/* =========================================================
-   RENDER ACTIVITY LOG
-========================================================= */
-
-function renderActivityLog() {
-
-    activityTableBody.innerHTML = "";
-
-
-    const records =
-        Object.values(
-            activityRecords
-        ).sort(
-            function(a, b) {
-
-                return (
-                    new Date(b.time) -
-                    new Date(a.time)
-                );
-
-            }
-        );
-
-
-    if (
-        records.length === 0
-    ) {
-
-        const row =
-            document.createElement(
-                "tr"
-            );
-
-
-        row.innerHTML = `
-
-            <td
-                colspan="4"
-                class="activity-empty"
-            >
-                No activity records.
-            </td>
-
-        `;
-
-
-        activityTableBody.appendChild(
-            row
-        );
-
-
-        return;
-
-    }
-
-
-    records.forEach(function(record) {
-
-        if (
-            bedStatus[record.bed] ===
-            "Occupied"
-        ) {
-
-            record.esi =
-                bedESI[record.bed] || "";
-
-        }
-
-
-        const row =
-            document.createElement(
-                "tr"
-            );
-
-
-        const statusClass =
-            record.status === "Occupied"
-                ? "log-occupied"
-                : "log-available";
-
-
-        row.innerHTML = `
-
-            <td>
-                ${record.time}
-            </td>
-
-            <td>
-                <strong>
-                    ${record.bed}
-                </strong>
-            </td>
-
-            <td
-                class="${statusClass}"
-            >
-                ${record.status}
-            </td>
-
-            <td>
-                ${
-                    record.esi
-                        ? record.esi
-                        : "—"
-                }
-            </td>
-
-        `;
-
-
-        activityTableBody.appendChild(
-            row
-        );
-
-    });
-
-}
-
-
-/* =========================================================
-   UPDATE OVERALL SUMMARY
-========================================================= */
-
-function updateSummary() {
-
-    const total =
-        beds.length;
-
-
-    let available = 0;
-    let occupied = 0;
-
-
-    beds.forEach(function(item) {
-
-        if (
-            bedStatus[item.full] ===
-            "Available"
-        ) {
-
-            available++;
-
-        } else {
-
-            occupied++;
-
-        }
-
-    });
-
-
-    const rate =
-        total > 0
-            ? Math.round(
-                (occupied / total) * 100
-            )
-            : 0;
-
-
-    totalCount.textContent =
-        total;
-
-
-    availableCount.textContent =
-        available;
-
-
-    occupiedCount.textContent =
-        occupied;
-
-
-    occupancyRate.textContent =
-        rate + "%";
-
-}
-
-
-/* =========================================================
-   RENDER EVERYTHING
-========================================================= */
-
-function renderAll() {
-
-    renderBeds();
-
-    renderStatistics();
-
-    updateSummary();
-
-    renderActivityLog();
-
-}
-
-
-/* =========================================================
-   SEARCH
-========================================================= */
-
-searchInput.addEventListener(
-    "input",
-    function() {
-
-        renderBeds();
-
-    }
-);
-
-
-/* =========================================================
-   CLEAR LOG
-========================================================= */
-
-clearLogButton.addEventListener(
-    "click",
-    function() {
-
-        clearLogModal.classList.add(
-            "show"
-        );
-
-    }
-);
-
-
-/* =========================================================
-   CANCEL CLEAR
-========================================================= */
-
-cancelClearLog.addEventListener(
-    "click",
-    function() {
-
-        clearLogModal.classList.remove(
-            "show"
-        );
-
-    }
-);
-
-
-/* =========================================================
-   CONFIRM CLEAR
-========================================================= */
-
-confirmClearLog.addEventListener(
-    "click",
-    function() {
-
-        Object.keys(
-            activityRecords
-        ).forEach(function(key) {
-
-            delete activityRecords[key];
+            bedContainer.appendChild(section);
 
         });
 
-
-        clearLogModal.classList.remove(
-            "show"
-        );
-
-
-        renderActivityLog();
-
     }
-);
 
 
-/* =========================================================
-   CLOSE MODAL OUTSIDE
-========================================================= */
+    /* =========================================================
+       ESI POPUP
+       FIXED TO PREVENT OVERLAPPING / BEING HIDDEN
+    ========================================================= */
 
-clearLogModal.addEventListener(
-    "click",
-    function(event) {
+    function openESIPopover(
+        card,
+        bed,
+        shortName
+    ) {
 
-        if (
-            event.target ===
-            clearLogModal
-        ) {
-
-            clearLogModal.classList.remove(
-                "show"
-            );
-
-        }
-
-    }
-);
-
-
-/* =========================================================
-   CLOSE ESI WHEN CLICKING OUTSIDE
-========================================================= */
-
-document.addEventListener(
-    "click",
-    function(event) {
-
-        if (
-            event.target.closest(
-                ".bed-card"
-            )
-        ) {
-
-            return;
-
-        }
-
+        /*
+           Remove every other popup first.
+        */
 
         document
-            .querySelectorAll(
-                ".esi-popover"
-            )
+            .querySelectorAll(".esi-popover")
             .forEach(function(popup) {
 
                 popup.remove();
 
             });
 
+
+        document
+            .querySelectorAll(".esi-popup-open")
+            .forEach(function(openCard) {
+
+                openCard.classList.remove(
+                    "esi-popup-open"
+                );
+
+            });
+
+
+        /*
+           Raise selected card above neighboring cards.
+        */
+
+        card.classList.add(
+            "esi-popup-open"
+        );
+
+
+        const popup =
+            document.createElement("div");
+
+
+        popup.className =
+            "esi-popover";
+
+
+        popup.innerHTML = `
+
+            <div class="esi-popover-title">
+                ${shortName} • Select ESI
+            </div>
+
+            <div class="esi-options">
+
+                <button
+                    class="esi-option esi1-button ${
+                        bedESI[bed] === "1"
+                            ? "selected"
+                            : ""
+                    }"
+                    data-esi="1"
+                >
+                    1
+                </button>
+
+                <button
+                    class="esi-option esi2-button ${
+                        bedESI[bed] === "2"
+                            ? "selected"
+                            : ""
+                    }"
+                    data-esi="2"
+                >
+                    2
+                </button>
+
+                <button
+                    class="esi-option esi3-button ${
+                        bedESI[bed] === "3"
+                            ? "selected"
+                            : ""
+                    }"
+                    data-esi="3"
+                >
+                    3
+                </button>
+
+                <button
+                    class="esi-option esi4-button ${
+                        bedESI[bed] === "4"
+                            ? "selected"
+                            : ""
+                    }"
+                    data-esi="4"
+                >
+                    4
+                </button>
+
+                <button
+                    class="esi-option esi5-button ${
+                        bedESI[bed] === "5"
+                            ? "selected"
+                            : ""
+                    }"
+                    data-esi="5"
+                >
+                    5
+                </button>
+
+            </div>
+
+            <div class="popup-actions">
+
+                <button
+                    class="popup-action available-action"
+                    id="makeAvailableButton"
+                >
+                    Make Available
+                </button>
+
+                <button
+                    class="popup-action close-action"
+                    id="closePopupButton"
+                >
+                    Close
+                </button>
+
+            </div>
+
+        `;
+
+
+        /*
+           Prevent clicks inside the popup from
+           triggering the bed-card click listener.
+        */
+
+        popup.addEventListener(
+            "click",
+            function(event) {
+
+                event.stopPropagation();
+
+            }
+        );
+
+
+        /*
+           ESI selection
+        */
+
+        popup
+            .querySelectorAll(".esi-option")
+            .forEach(function(button) {
+
+                button.addEventListener(
+                    "click",
+                    function() {
+
+                        const selectedESI =
+                            this.dataset.esi;
+
+
+                        bedESI[bed] =
+                            selectedESI;
+
+
+                        updateActivityESI(
+                            bed,
+                            selectedESI
+                        );
+
+
+                        popup.remove();
+
+                        card.classList.remove(
+                            "esi-popup-open"
+                        );
+
+
+                        renderAll();
+
+                    }
+                );
+
+            });
+
+
+        /*
+           Make available
+        */
+
+        popup
+            .querySelector("#makeAvailableButton")
+            .addEventListener(
+                "click",
+                function() {
+
+                    bedStatus[bed] =
+                        "Available";
+
+                    bedESI[bed] =
+                        "";
+
+
+                    completeOccupiedActivity(
+                        bed
+                    );
+
+
+                    popup.remove();
+
+                    card.classList.remove(
+                        "esi-popup-open"
+                    );
+
+
+                    renderAll();
+
+                }
+            );
+
+
+        /*
+           Close
+        */
+
+        popup
+            .querySelector("#closePopupButton")
+            .addEventListener(
+                "click",
+                function() {
+
+                    popup.remove();
+
+                    card.classList.remove(
+                        "esi-popup-open"
+                    );
+
+                }
+            );
+
+
+        /*
+           Add popup to card.
+        */
+
+        card.appendChild(popup);
+
+
+        /*
+           IMPORTANT OVERLAP FIX
+
+           Wait until browser calculates popup size.
+           Then determine whether there is enough
+           space above the card.
+
+           If there is not enough space above,
+           place popup below.
+
+           This prevents the popup from covering
+           neighboring rows unnecessarily.
+        */
+
+        requestAnimationFrame(
+            function() {
+
+                const cardRect =
+                    card.getBoundingClientRect();
+
+
+                const popupRect =
+                    popup.getBoundingClientRect();
+
+
+                const viewportHeight =
+                    window.innerHeight;
+
+
+                const viewportWidth =
+                    window.innerWidth;
+
+
+                const spaceAbove =
+                    cardRect.top;
+
+
+                const spaceBelow =
+                    viewportHeight -
+                    cardRect.bottom;
+
+
+                /*
+                   Horizontal protection.
+
+                   If the popup is too close to
+                   the left or right edge, adjust
+                   its horizontal position.
+                */
+
+                const popupHalfWidth =
+                    popupRect.width / 2;
+
+
+                const cardCenter =
+                    cardRect.left +
+                    cardRect.width / 2;
+
+
+                const minimumCenter =
+                    popupHalfWidth + 10;
+
+
+                const maximumCenter =
+                    viewportWidth -
+                    popupHalfWidth -
+                    10;
+
+
+                let horizontalOffset = 0;
+
+
+                if (
+                    cardCenter <
+                    minimumCenter
+                ) {
+
+                    horizontalOffset =
+                        minimumCenter -
+                        cardCenter;
+
+                }
+
+
+                if (
+                    cardCenter >
+                    maximumCenter
+                ) {
+
+                    horizontalOffset =
+                        maximumCenter -
+                        cardCenter;
+
+                }
+
+
+                popup.style.marginLeft =
+                    horizontalOffset + "px";
+
+
+                /*
+                   Vertical protection.
+
+                   Prefer above.
+
+                   If insufficient space above,
+                   move below.
+                */
+
+                if (
+                    spaceAbove <
+                    popupRect.height + 15
+                    &&
+                    spaceBelow >=
+                    popupRect.height + 15
+                ) {
+
+                    popup.classList.add(
+                        "below"
+                    );
+
+                }
+
+                else {
+
+                    popup.classList.remove(
+                        "below"
+                    );
+
+                }
+
+            }
+        );
+
     }
-);
 
 
-/* =========================================================
-   INITIALIZE
-========================================================= */
+    /* =========================================================
+       ACTIVITY LOG
+    ========================================================= */
 
-renderAll();
+    function createOccupiedActivity(
+        bed
+    ) {
+
+        activityRecords[bed] = {
+
+            bed: bed,
+
+            status: "Occupied",
+
+            esi: "",
+
+            startTime: new Date(),
+
+            endTime: null
+
+        };
+
+
+        renderActivityLog();
+
+    }
+
+
+    function completeOccupiedActivity(
+        bed
+    ) {
+
+        if (
+            activityRecords[bed]
+        ) {
+
+            activityRecords[bed].status =
+                "Available";
+
+            activityRecords[bed].endTime =
+                new Date();
+
+            activityRecords[bed].esi =
+                bedESI[bed] || "";
+
+        }
+
+        else {
+
+            activityRecords[bed] = {
+
+                bed: bed,
+
+                status: "Available",
+
+                esi: "",
+
+                startTime: null,
+
+                endTime: new Date()
+
+            };
+
+        }
+
+
+        renderActivityLog();
+
+    }
+
+
+    function updateActivityESI(
+        bed,
+        esi
+    ) {
+
+        if (
+            activityRecords[bed]
+        ) {
+
+            activityRecords[bed].esi =
+                esi;
+
+        }
+
+
+        renderActivityLog();
+
+    }
+
+
+    /* =========================================================
+       FORMAT TIME
+    ========================================================= */
+
+    function formatActivityTime(
+        date
+    ) {
+
+        if (!date) {
+            return "—";
+        }
+
+
+        return date.toLocaleTimeString(
+            [],
+            {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       ACTIVITY LOG RENDER
+    ========================================================= */
+
+    function renderActivityLog() {
+
+        activityTableBody.innerHTML =
+            "";
+
+
+        const records =
+            Object.values(
+                activityRecords
+            )
+            .filter(function(record) {
+
+                return record !== null;
+
+            })
+            .sort(function(a, b) {
+
+                const timeA =
+                    a.endTime ||
+                    a.startTime ||
+                    new Date(0);
+
+                const timeB =
+                    b.endTime ||
+                    b.startTime ||
+                    new Date(0);
+
+                return timeB - timeA;
+
+            });
+
+
+        if (
+            records.length === 0
+        ) {
+
+            activityTableBody.innerHTML = `
+
+                <tr>
+                    <td
+                        colspan="4"
+                        class="no-activity"
+                    >
+                        No activity recorded yet.
+                    </td>
+                </tr>
+
+            `;
+
+            return;
+
+        }
+
+
+        records.forEach(function(record) {
+
+            const row =
+                document.createElement("tr");
+
+
+            const displayTime =
+                record.endTime ||
+                record.startTime;
+
+
+            const esiDisplay =
+                record.esi
+                    ? "ESI " + record.esi
+                    : "—";
+
+
+            row.innerHTML = `
+
+                <td>
+                    ${formatActivityTime(displayTime)}
+                </td>
+
+                <td>
+                    ${record.bed}
+                </td>
+
+                <td
+                    class="activity-status ${
+                        record.status === "Occupied"
+                            ? "activity-occupied"
+                            : "activity-available"
+                    }"
+                >
+                    ${record.status}
+                </td>
+
+                <td class="activity-esi">
+                    ${esiDisplay}
+                </td>
+
+            `;
+
+
+            activityTableBody.appendChild(
+                row
+            );
+
+        });
+
+    }
+
+
+    /* =========================================================
+       GLOBAL RENDER
+    ========================================================= */
+
+    function renderAll() {
+
+        renderStatistics();
+
+        renderBeds();
+
+        renderActivityLog();
+
+    }
+
+
+    /* =========================================================
+       SEARCH
+    ========================================================= */
+
+    searchInput.addEventListener(
+        "input",
+        function() {
+
+            renderBeds();
+
+        }
+    );
+
+
+    /* =========================================================
+       CLEAR ACTIVITY LOGS
+    ========================================================= */
+
+    clearLogsButton.addEventListener(
+        "click",
+        function() {
+
+            clearModal.classList.add(
+                "show"
+            );
+
+        }
+    );
+
+
+    cancelClear.addEventListener(
+        "click",
+        function() {
+
+            clearModal.classList.remove(
+                "show"
+            );
+
+        }
+    );
+
+
+    confirmClear.addEventListener(
+        "click",
+        function() {
+
+            beds.forEach(function(item) {
+
+                activityRecords[item.full] =
+                    null;
+
+            });
+
+
+            clearModal.classList.remove(
+                "show"
+            );
+
+
+            renderActivityLog();
+
+        }
+    );
+
+
+    clearModal.addEventListener(
+        "click",
+        function(event) {
+
+            if (
+                event.target === clearModal
+            ) {
+
+                clearModal.classList.remove(
+                    "show"
+                );
+
+            }
+
+        }
+    );
+
+
+    /* =========================================================
+       CLOSE POPUP WHEN CLICKING OUTSIDE
+    ========================================================= */
+
+    document.addEventListener(
+        "click",
+        function(event) {
+
+            if (
+                event.target.closest(
+                    ".bed-card"
+                )
+            ) {
+                return;
+            }
+
+
+            document
+                .querySelectorAll(
+                    ".esi-popover"
+                )
+                .forEach(function(popup) {
+
+                    popup.remove();
+
+                });
+
+
+            document
+                .querySelectorAll(
+                    ".esi-popup-open"
+                )
+                .forEach(function(card) {
+
+                    card.classList.remove(
+                        "esi-popup-open"
+                    );
+
+                });
+
+        }
+    );
+
+
+    /* =========================================================
+       INITIAL LOAD
+    ========================================================= */
+
+    renderAll();
 
 </script>
 
